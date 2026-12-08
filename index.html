@@ -190,14 +190,18 @@ body{font-family:'Gaegu',system-ui,sans-serif;color:var(--ink);-webkit-font-smoo
   border-radius:4px;padding:22px 14px 0;flex:1;display:flex;flex-direction:column;box-shadow:inset 0 6px 14px rgba(0,0,0,.35)}
 .sg-baylabel{position:absolute;top:3px;left:12px;font-size:14px;color:#F2E8D5;letter-spacing:.08em}
 .sg-bay.nolabel{padding-top:12px}
-/* 섹션 선반: 교재와 선집을 가르는 조금 두꺼운 널. 섹션 이름을 널에 새긴 듯 흐리게 둔다 */
-.sg-board{flex:0 0 auto;position:relative;height:13px;margin:-4px -10px;display:flex;align-items:center;gap:10px;padding:0 18px;
+/* 섹션 선반: 교재와 선집을 가르는 두꺼운 널. 널 앞 모서리 가운데에 섹션 이름을 쓴 현판을 붙인다 */
+.sg-board{flex:0 0 auto;position:relative;height:18px;margin:-4px -10px;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(180deg,#A27352,#80563A 45%,#5F3F29);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 4px -1px rgba(0,0,0,.45);z-index:1}
 .sg-board.top{margin-top:-6px}
-.sg-board::before,.sg-board::after{content:"";flex:1;height:1px;background:rgba(255,240,215,.14)}
-.sg-board span{font-family:"Noto Serif KR","Batang",serif;font-weight:700;font-size:10.5px;line-height:1;letter-spacing:.42em;
-  margin-right:-.42em;color:rgba(248,234,208,.58);text-shadow:0 -1px 0 rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.08);white-space:nowrap}
+.sg-board span{font-family:"Noto Serif KR","Batang",serif;font-weight:700;font-size:16px;line-height:1;letter-spacing:.32em;
+  padding:6px 12px 6px calc(12px + .32em);border-radius:3px;white-space:nowrap;color:#F3DFA6;
+  background:linear-gradient(180deg,#4A2E1C,#2E1C11);border:1.5px solid #C9A464;
+  box-shadow:inset 0 0 0 2px #2E1C11,inset 0 0 0 3px rgba(201,164,100,.45),0 3px 5px rgba(0,0,0,.5);
+  text-shadow:0 1px 0 rgba(0,0,0,.6)}
+/* 맨 위 교재 칸은 서가의 중심이라 다른 칸보다 조금 높게 둔다 */
+.sg-board.top+.sg-bay{flex:1.3}
 .sg-row{display:flex;align-items:flex-end;gap:6px;flex:1;min-height:116px;border-bottom:8px solid #4E3322;
   margin:0 -14px;padding:0 14px;overflow-x:auto}
 .sg-book{flex:0 0 auto;position:relative;border:0;padding:0;margin:0;border-radius:2px 2px 0 0;cursor:pointer;
@@ -207,10 +211,14 @@ body{font-family:'Gaegu',system-ui,sans-serif;color:var(--ink);-webkit-font-smoo
   transition:transform 260ms cubic-bezier(.2,.8,.2,1),opacity 200ms;transform-origin:50% 100%}
 .sg-book:hover{transform:translateY(-6px)}
 .sg-book.out{transform:translateY(-46px) rotate(-3deg);opacity:0}
+/* 명심보감은 왼쪽 천자문에 살짝 기대어 서 있다 */
+.sg-book[data-book="myeongsim"]{transform-origin:left bottom;transform:rotate(-3deg)}
+.sg-book[data-book="myeongsim"]:hover{transform:translateY(-6px) rotate(-3deg)}
+.sg-book[data-book="myeongsim"].out{transform:translateY(-46px) rotate(-6deg)}
 .sg-thread{position:absolute;left:0;right:0;height:2px;background:#EFE6D2;opacity:.85;box-shadow:0 1px 0 rgba(0,0,0,.2)}
 .sg-label{position:absolute;top:9px;left:50%;transform:translateX(-50%);padding:4px;white-space:nowrap;z-index:1;
   background:#FBF7EE;border:1px solid rgba(0,0,0,.25);font-family:"Noto Serif KR","Batang",serif;font-weight:700;
-  font-size:13px;line-height:1.1;color:#2A221C;writing-mode:vertical-rl;text-orientation:upright;
+  font-size:13px;line-height:1.1;color:#2A221C;writing-mode:vertical-rl;text-orientation:upright;word-spacing:-.6em;
   display:flex;align-items:center}
 .sg-ribbon{position:absolute;bottom:0;right:8px;width:7px;height:20px;background:#9C3B2B;z-index:2;
   clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
@@ -237,6 +245,7 @@ body{font-family:'Gaegu',system-ui,sans-serif;color:var(--ink);-webkit-font-smoo
 .sg-eh{font-family:"Noto Serif KR","Batang",serif;font-weight:700;font-size:19px;overflow-wrap:anywhere}
 .sg-ek{grid-column:1;font-size:15px;color:#5E564E;overflow-wrap:anywhere}
 .sg-tb{font-style:normal;font-size:12px;color:#9C3B2B;border:1px solid rgba(156,59,43,.5);border-radius:3px;padding:0 4px;margin-right:6px;vertical-align:1px}
+.sg-entry.sg-focus{background:#F2E1C0;box-shadow:inset 0 0 0 2px #9C3B2B;border-radius:4px}
 .sg-note{margin:8px 0 0;font-size:14px;color:#7A2E22;background:#F2E8D5;border-radius:4px;padding:6px 8px}
 .sg-chip{grid-column:2;grid-row:1/span 2;font-size:14px;padding:2px 10px;border-radius:999px;background:#ECE6DC;color:#7B6F62}
 .sg-chip.done{background:#DCEDE3;color:#2F6B4F}
@@ -2346,19 +2355,19 @@ const SHELF_BOOKS = {
   cheonja: { h:'千字文', k:'천자문', c:'#3E5A7A', c2:'#2E4560', hgt:89, w:34, act:'study-cheonja' },
   gomun:   { h:'古文眞寶', k:'고문진보', c:'#2F5446', c2:'#234034', hgt:96, w:40, cat:'long',
              desc:'옛 문장가들의 이름난 글을 모은 책입니다. 정원과 꽃과 나무가 나오는 글부터 차례로 엽니다.' },
-  seongeo: { h:'교과서 성어와 속담', k:'교과서 성어와 속담', sp:['교과서','성어와 속담'], c:'#B9975C', c2:'#9C7C45', hgt:90, w:40, cat:'short',
+  seongeo: { h:'교과서 성어와 속담', k:'교과서 성어와 속담', c:'#B9975C', c2:'#9C7C45', hgt:90, w:40, cat:'short',
              desc:'한문 교과서에 실린 성어와 속담의 바탕 이야기를 모았습니다. 짧은 글 한 편에 성어 하나가 들어 있습니다.' },
   /* 교과서 산문·교과서 한시: 글마다 sec(갈래)를 적고, 목차는 secs 차례로 갈래 이름을 달아 늘어놓는다 */
-  gyosanmun: { h:'교과서 산문', k:'교과서 산문', sp:['교과서','산문'], c:'#6A5A44', c2:'#524433', hgt:94, w:42,
+  gyosanmun: { h:'교과서 산문', k:'교과서 산문', c:'#6A5A44', c2:'#524433', hgt:94, w:48,
              secs:['수필 기행','인물전','역사 이야기','소설과 우언','과학 이야기','세시 풍속'],
              desc:'한문 교과서에 실린 옛 산문의 짧은 대목을 갈래별로 모았습니다. 원래 책이 서가의 선집 칸에 있는 글은, 다 읽은 뒤 그 책에서 전문을 이어 읽을 수 있습니다.' },
-  gyohansi: { h:'교과서 한시', k:'교과서 한시', sp:['교과서','한시'], c:'#5E6E8C', c2:'#48566E', hgt:88, w:40,
+  gyohansi: { h:'교과서 한시', k:'교과서 한시', c:'#5E6E8C', c2:'#48566E', hgt:88, w:40,
              secs:['우리 한시','중국 한시'],
              desc:'한문 교과서에 실린 한시를 우리 한시와 중국 한시로 나누어 모았습니다. 우리 한시에는 시조와 용비어천가도 함께 담았습니다.' },
   yet:     { h:'옛이야기', k:'옛이야기', c:'#6B3A33', c2:'#552B25', hgt:92, w:33, stories:true,
              desc:'우리 옛이야기를 대목마다 나누어 읽고, 어휘 퀴즈로 낱말을 익힙니다.' },
   /* 아래 넷은 아직 글이 들어가지 않은 책이다. 서가에 꽂아만 두고, 펼치면 준비 중이라고 알린다 */
-  myeongsim:{ h:'明心寶鑑', k:'명심보감', c:'#7A4E2D', c2:'#5E3B21', hgt:93, w:32, desc:'마음을 밝히는 옛 성현의 말씀을 모은 책입니다.' },
+  myeongsim:{ h:'明心寶鑑', k:'명심보감', c:'#7A4E2D', c2:'#5E3B21', hgt:82, w:32, desc:'마음을 밝히는 옛 성현의 말씀을 모은 책입니다.' },
   gyemong: { h:'啓蒙篇', k:'계몽편', c:'#5C6B3A', c2:'#46522B', hgt:82, w:30, desc:'처음 글을 배우는 아이에게 하늘과 땅, 사람의 이치를 일러 주는 책입니다.' },
   chungmu: { h:'李忠武公全書', k:'이충무공전서', c:'#8A3A2E', c2:'#6C2C22', hgt:98, w:33, desc:'충무공 이순신의 글과 일기, 행적을 모은 책입니다.' },
   /* 교과서 원문 학습 글을 담은 책 */
@@ -2451,7 +2460,7 @@ function shelfEntryHTML(act, title, sub, done, cls, of, open){
 /* 여러 편으로 나눈 글(묶음)은 목차에서 접혀 있다가, 누르면 편들이 펼쳐지고 다시 누르면 접힌다.
    편을 읽다가 목차로 돌아오면 그 묶음은 펼친 채로 보인다(openGroup) */
 let shelfOpenKey = null;   // 지금 펼친 책. 글에서 '목차로' 돌아갈 책을 정한다
-function openShelfBook(key, openGroup){
+function openShelfBook(key, openGroup, focusId){
   const b = SHELF_BOOKS[key];
   shelfOpenKey = key;
   /* 선집 책에서 교과서에 실린 대목에는 '교과서 수록' 표를 단다 */
@@ -2506,6 +2515,9 @@ function openShelfBook(key, openGroup){
     el.setAttribute('aria-expanded', open);
     sheetBody.querySelectorAll(`[data-of="${el.dataset.group}"]`).forEach(li=>{ li.hidden = !open; });
   }));
+  /* '전문 읽기'로 왔으면 그 글의 목차 줄로 바로 내려가 표시한다 */
+  const fx = focusId && sheetBody.querySelector(`.sg-entry[data-act="classic:${focusId}"]`);
+  if(fx){ fx.classList.add('sg-focus'); fx.scrollIntoView({block:'center'}); }
 }
 /* 한문 고전 이야기 보기 — 원문 일독, 구문 백독(독음·의미·한자 풀이), 구문 강독(퀴즈),
    구문 배강(글자 배열), 배강 선물을 차례로 보여준다.
@@ -2611,7 +2623,7 @@ function renderClassic(id){
   sheetBody.scrollTop = 0;
   sheetBody.querySelectorAll('.menuBack').forEach(el=>el.addEventListener('click', ()=>openShelfBook(bookKey, x.group)));
   if(next) document.getElementById('clNext').addEventListener('click', ()=>renderClassic(next.id));
-  if(fullKey) document.getElementById('clFull').addEventListener('click', ()=>openShelfBook(fullKey, x.group));
+  if(fullKey) document.getElementById('clFull').addEventListener('click', ()=>openShelfBook(fullKey, x.group, x.id));
 
   // 퀴즈: 틀리면 그 보기만 잠그고 다시 고른다. 강독과 배강을 다 맞혀야 아이템을 받는다
   const solved = new Set(), recited = new Set();
