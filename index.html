@@ -211,10 +211,6 @@ body{font-family:'Gaegu',system-ui,sans-serif;color:var(--ink);-webkit-font-smoo
   transition:transform 260ms cubic-bezier(.2,.8,.2,1),opacity 200ms;transform-origin:50% 100%}
 .sg-book:hover{transform:translateY(-6px)}
 .sg-book.out{transform:translateY(-46px) rotate(-3deg);opacity:0}
-/* 명심보감은 왼쪽 천자문에 살짝 기대어 서 있다 */
-.sg-book[data-book="myeongsim"]{transform-origin:left bottom;transform:rotate(-3deg)}
-.sg-book[data-book="myeongsim"]:hover{transform:translateY(-6px) rotate(-3deg)}
-.sg-book[data-book="myeongsim"].out{transform:translateY(-46px) rotate(-6deg)}
 .sg-thread{position:absolute;left:0;right:0;height:2px;background:#EFE6D2;opacity:.85;box-shadow:0 1px 0 rgba(0,0,0,.2)}
 .sg-label{position:absolute;top:9px;left:50%;transform:translateX(-50%);padding:4px;white-space:nowrap;z-index:1;
   background:#FBF7EE;border:1px solid rgba(0,0,0,.25);font-family:"Noto Serif KR","Batang",serif;font-weight:700;
@@ -2367,7 +2363,7 @@ const SHELF_BOOKS = {
   yet:     { h:'옛이야기', k:'옛이야기', c:'#6B3A33', c2:'#552B25', hgt:92, w:33, stories:true,
              desc:'우리 옛이야기를 대목마다 나누어 읽고, 어휘 퀴즈로 낱말을 익힙니다.' },
   /* 아래 넷은 아직 글이 들어가지 않은 책이다. 서가에 꽂아만 두고, 펼치면 준비 중이라고 알린다 */
-  myeongsim:{ h:'明心寶鑑', k:'명심보감', c:'#7A4E2D', c2:'#5E3B21', hgt:82, w:32, desc:'마음을 밝히는 옛 성현의 말씀을 모은 책입니다.' },
+  myeongsim:{ h:'明心寶鑑', k:'명심보감', c:'#7A4E2D', c2:'#5E3B21', hgt:93, w:32, desc:'마음을 밝히는 옛 성현의 말씀을 모은 책입니다.' },
   gyemong: { h:'啓蒙篇', k:'계몽편', c:'#5C6B3A', c2:'#46522B', hgt:82, w:30, desc:'처음 글을 배우는 아이에게 하늘과 땅, 사람의 이치를 일러 주는 책입니다.' },
   chungmu: { h:'李忠武公全書', k:'이충무공전서', c:'#8A3A2E', c2:'#6C2C22', hgt:98, w:33, desc:'충무공 이순신의 글과 일기, 행적을 모은 책입니다.' },
   /* 교과서 원문 학습 글을 담은 책 */
