@@ -977,7 +977,16 @@ button.cell{cursor:pointer}
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin-top: 12px;
+  /* 한 화면에 한 문제씩. 다음 문제는 오른쪽에서 넘겨 들어온다 */
+  animation: syPageIn 0.28s ease-out;
+}
+#syView [data-sy="qnext"]{
+  background: var(--clay-coral);
+  color: #FFF;
+}
+@keyframes syPageIn {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 #syView .sy-quiz-num{
   display: inline-block;
@@ -3491,13 +3500,14 @@ function renderSeongeo(id){
       </section>
       <section id="sy-step2" class="sy-hidden">
         ${L.quiz.map((q,qi)=>`
-        <div class="sy-quiz-card"${qi ? '' : ' style="margin-top:0;"'}>
+        <div class="sy-quiz-card${qi ? ' sy-hidden' : ''}" data-card="${qi}">
           <span class="sy-quiz-num">문제 ${qi+1} / ${L.quiz.length}</span>
           <div class="sy-quiz-question">${q.q}</div>
           <div class="sy-quiz-choices">${q.opts.map((o,oi)=>`<button class="sy-choice-btn" data-q="${qi}" data-o="${oi}">${oi+1}. ${o}</button>`).join('')}</div>
           <div class="sy-quiz-result-msg"></div>
+          ${qi < L.quiz.length-1 ? `<button class="sy-step-btn sy-hidden" data-sy="qnext">다음 문제 →</button>` : ''}
         </div>`).join('')}
-        <button class="sy-next-stage-banner" data-step="3">
+        <button class="sy-next-stage-banner sy-hidden" data-step="3">
           <div class="sy-next-stage-info">
             <div class="sy-title">마지막! 구문 배강으로 넘어가기</div>
             <div class="sy-desc">한자 글자를 순서대로 놓아 문장 완성하기</div>
@@ -3572,7 +3582,14 @@ function renderSeongeo(id){
     top();
   };
 
-  // 구문 강독: 보기를 하나 고르면 그 문제는 잠기고 맞았는지 알려 준다
+  // 구문 강독: 한 화면에 한 문제씩. 보기를 하나 고르면 그 문제는 잠기고 맞았는지 알려 준 뒤,
+  // '다음 문제' 단추로 다음 화면으로 넘긴다. 마지막 문제를 풀면 배강으로 가는 띠가 나온다
+  const nextQuiz = b=>{
+    const card = b.closest('.sy-quiz-card');
+    card.classList.add('sy-hidden');
+    card.nextElementSibling.classList.remove('sy-hidden');
+    top();
+  };
   const checkQuiz = b=>{
     const q = L.quiz[+b.dataset.q], card = b.closest('.sy-quiz-card'), msg = card.querySelector('.sy-quiz-result-msg');
     card.querySelectorAll('.sy-choice-btn').forEach(c=>c.disabled=true);
@@ -3586,6 +3603,9 @@ function renderSeongeo(id){
       msg.style.background = '#FDE8EC'; msg.style.color = '#B33959';
       msg.innerHTML = '<b>아쉬워요!</b> 앞 단계의 한자 풀이를 한 번 더 보고 오셔도 좋아요.';
     }
+    const nb = card.querySelector('[data-sy="qnext"]');
+    if(nb) nb.classList.remove('sy-hidden');
+    else $('#sy-step2 .sy-next-stage-banner').classList.remove('sy-hidden');
   };
 
   // 구문 배강: 아래 글자 조각을 차례로 눌러 위 칸에 놓는다. 위 칸 글자를 누르면 뺀다. 다 놓으면 맞춰 본다
@@ -3637,6 +3657,7 @@ function renderSeongeo(id){
     if(a==='prev' && cur>0) return selectPhrase(cur-1);
     if(a==='next' && cur<L.phrases.length-1) return selectPhrase(cur+1);
     if(b.classList.contains('sy-choice-btn')) return checkQuiz(b);
+    if(a==='qnext') return nextQuiz(b);
     if(b.dataset.pool!==undefined){ const pi=+b.dataset.pool; if(!placed.includes(pi)){ placed.push(pi); renderBaegang(); } return; }
     if(b.dataset.slot!==undefined){ placed.splice(+b.dataset.slot, 1); return renderBaegang(); }
     if(a==='reset') return resetBaegang();
