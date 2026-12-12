@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>수주대토 인터랙티브 학습</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #2E2924;
+      --ink-light: #6A6157;
+      --paper: #FDF8EC;
+      --paper-2: #F4EAD4;
+      --line: #8B6B4A;
+      --line-soft: rgba(139, 107, 74, 0.38);
+      --wood-d: #7A5F45;
+      --seal: #B8392E;
+      --seal-soft: rgba(184, 57, 46, 0.35);
+      --blue: #3F7DB3;
+      --leaf-d: #3F6B24;
+      --coin: #C98A2B;
+      --clay: #E8D2B2;
+      --clay-coral: #E58E70;
+      /* 글씨체: 메뉴·이름표는 펜 손글씨, 본문은 바탕, 작은 글씨는 돋움, 한자는 해서 손글씨 */
+      --f-pen: 'Hi Melody', 'Gowun Dodum', sans-serif;
+      --f-body: 'Gowun Batang', 'Batang', serif;
+      --f-small: 'Gowun Dodum', sans-serif;
+      --f-hanja: 'LXGW WenKai TC', 'Noto Serif KR', 'Batang', serif;
+      /* 판본 테두리(광곽)처럼 바깥 선 안에 가는 선을 한 줄 더 두른다. 그림자 없이 선으로만 */
+      --frame: inset 0 0 0 5px var(--paper), inset 0 0 0 6px var(--line-soft);
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: var(--f-body);
+      background: #2B2620;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    #app {
+      width: 100%;
+      max-width: 500px;
+      min-height: 100vh;
+      background: #EFE6D2;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 24px rgba(0,0,0,0.35);
+    }
+    /* 정원 배경: 화면에 붙박아 두고, 그림을 키워 가운데 빈 마당이 화면 한가운데 오게 한다.
+       위에 한지 막을 짙게 덮어 그림을 옅게 하고, 글을 상자 없이 바로 얹는다 */
+    #app::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: min(100%, 500px);
+      transform: translateX(-50%);
+      background:
+        linear-gradient(180deg, rgba(251,245,232,0.62) 0%, rgba(251,245,232,0.70) 100%),
+        url('성어배경.png') 50% 75% / cover no-repeat;
+      pointer-events: none;
+      z-index: 0;
+    }
+    header, .step-nav, main {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Top Bar — 한지 띠 */
+    header {
+      background: #1E2B47;
+      padding: calc(env(safe-area-inset-top) + 10px) 14px 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    /* 빚은 찰흙 덩이 같은 단추 */
+    .back-btn {
+      background: var(--clay);
+      border: none;
+      border-radius: 46% 54% 52% 48% / 58% 46% 54% 42%;
+      padding: 7px 14px 6px;
+      font-family: var(--f-pen);
+      font-size: 19px;
+      color: var(--ink);
+      cursor: pointer;
+      -webkit-text-stroke: 0.5px currentColor;
+    }
+    .back-btn:active { filter: brightness(0.94); }
+    .header-title {
+      font-family: var(--f-pen);
+      font-size: 24px;
+      color: #F3E8D2;
+      line-height: 1.05;
+      -webkit-text-stroke: 0.5px currentColor;
+      display: flex;
+      flex-direction: column;
+    }
+    /* 운교서당 인장: 윗줄 雲橋, 아랫줄 書堂 */
+    .header-badge {
+      margin-left: auto;
+      text-align: center;
+      width: 44px;
+      height: 44px;
+      padding: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      background: var(--seal);
+      color: #FFF4E8;
+      font-family: var(--f-hanja);
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.05;
+      border-radius: 5px;
+      box-shadow: inset 0 0 0 2px var(--seal), inset 0 0 0 3px rgba(255, 244, 232, 0.75);
+      transform: rotate(-4deg);
+    }
+
+    /* Step Nav — 상자 없이 손글씨 이름만, 지금 단계에는 붓 자국 */
+    .step-nav {
+      display: flex;
+      align-items: center;
+      background: #1E2B47;
+      border-bottom: 3px double #C9A86A;
+      padding: 2px 8px 8px;
+      gap: 4px;
+    }
+    .step-tab {
+      flex: 1;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 2px 9px;
+      font-family: var(--f-pen);
+      font-size: 20px;
+      background: none;
+      border: none;
+      color: #F3E8D2;
+      -webkit-text-stroke: 0.5px currentColor;
+      cursor: pointer;
+    }
+    .tab-no {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid #F3E8D2;
+      color: #F3E8D2;
+      -webkit-text-stroke: 0;
+      font-family: var(--f-small);
+      font-size: 12px;
+      line-height: 17px;
+    }
+    .step-tab.active {
+      color: #FFFFFF;
+    }
+    /* 배강 선물 미리 보기: 이 학습을 마치면 받는 정원 장식 */
+    .step-gift {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 2px 4px 0;
+      color: #F6C96B;
+      font-family: var(--f-pen);
+      font-size: 14px;
+      line-height: 1;
+    }
+    .step-gift i {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #F8F0DE;
+      box-shadow: 0 0 0 2px #F6C96B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-tab.active::after {
+      content: '';
+      position: absolute;
+      left: 14%;
+      right: 14%;
+      bottom: 3px;
+      height: 6px;
+      border-radius: 6px 2px 6px 2px;
+      background: var(--clay-coral);
+      opacity: 0.75;
+      transform: rotate(-1.5deg);
+    }
+    .step-tab.active .tab-no {
+      background: var(--seal);
+      border-color: var(--seal);
+      color: #FFF;
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      padding: 16px 14px calc(env(safe-area-inset-bottom) + 32px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      box-shadow: var(--frame);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .sec-title {
+      font-family: var(--f-pen);
+      font-size: 24px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-sub {
+      font-family: var(--f-small);
+      font-size: 14px;
+      color: var(--wood-d);
+    }
+
+    /* 원문 일독 */
+    /* 제목은 위에 두고, 원문은 그 아래 남은 화면(빈 마당)의 한가운데에 크게 둔다 */
+    #step1-content, #passage-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .passage-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2px 2px 4px;
+      text-align: center;
+    }
+    .passage-wrap .phrases-container {
+      margin: auto 0;
+    }
+    /* 제목은 배경 담장 높이쯤에 */
+    .passage-wrap .passage-meta {
+      margin-top: 7vh;
+    }
+    .passage-meta {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-bottom: 16px;
+      padding: 8px 18px;
+      border-radius: 12px;
+      background: rgba(253, 248, 236, 0.92);
+      border: 1px solid var(--line-soft);
+      font-family: var(--f-pen);
+      font-size: 22px;
+      color: var(--ink);
+      -webkit-text-stroke: 0.5px currentColor;
+    }
+    .passage-meta b {
+      -webkit-text-stroke: 0;
+      font-family: var(--f-hanja);
+      font-size: 32px;
+      color: var(--seal);
+    }
+
+    /* 원문: 상자 없이 배경 위에 이어 쓰고, 구절마다 점선 밑줄과 작은 번호를 달아 누를 수 있게 */
+    .phrases-container {
+      counter-reset: ph;
+      width: 100%;
+      padding: 6px 4px;
+      line-height: 2.25;
+      /* 상자 없이 배경 위에 바로 쓰므로 글자 둘레에 한지색 번짐을 둘러 또렷하게 */
+      text-shadow: 0 0 6px rgba(251, 245, 232, 0.95), 0 0 2px rgba(251, 245, 232, 0.95);
+    }
+    .phrase-chip {
+      counter-increment: ph;
+      /* 누르는 구절마다 한 줄씩 */
+      display: block;
+      width: fit-content;
+      margin: 0 auto 6px;
+      line-height: 1.4;
+      padding: 2px 3px 1px;
+      border: none;
+      border-bottom: 2px dotted var(--line);
+      border-radius: 3px 3px 0 0;
+      background: none;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      font-family: var(--f-hanja);
+      font-size: clamp(26px, 6.8vw, 34px);
+      font-weight: 700;
+      letter-spacing: 1px;
+      /* 구절 한가운데서 줄이 바뀌지 않게: 줄은 구절 사이나 쉼표 뒤에서만 바뀐다 */
+      word-break: keep-all;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+    .phrase-chip::before {
+      content: counter(ph);
+      font-family: var(--f-small);
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--seal);
+      vertical-align: super;
+      margin-right: 2px;
+    }
+    .phrase-chip:active {
+      background: var(--paper-2);
+    }
+    .phrase-chip.active {
+      background: #FFF1E6;
+      border-bottom: 2px solid var(--seal);
+    }
+    .phrase-chip.read {
+      border-bottom: 2px solid rgba(63, 107, 36, 0.55);
+    }
+    .phrase-chip.read::after {
+      content: '✓';
+      font-family: var(--f-small);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--leaf-d);
+      vertical-align: super;
+      margin-left: 1px;
+    }
+
+    /* Explanation Panel (구문 백독 전체 화면형) */
+    .expl-panel {
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      box-shadow: inset 0 0 0 6px var(--paper), inset 0 0 0 7px var(--line-soft);
+      border-radius: 10px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 6px;
+      min-height: calc(100vh - 210px);
+      animation: slideIn 0.2s ease-out;
+    }
+    .expl-phrase-title {
+      font-family: var(--f-hanja);
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      padding: 6px 0 2px;
+      letter-spacing: 2px;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .expl-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px dashed var(--line-soft);
+      padding-bottom: 10px;
+      gap: 8px;
+    }
+    .expl-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .expl-close {
+      background: var(--clay);
+      border: none;
+      color: var(--ink);
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      font-family: var(--f-small);
+      font-size: 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    /* 구름 모양 이름표 */
+    .expl-tag {
+      background: #EAF2F9;
+      border: 1.5px solid #9DBEDB;
+      color: #2F5F87;
+      font-family: var(--f-pen);
+      font-size: 18px;
+      padding: 3px 14px;
+      border-radius: 999px;
+    }
+    .expl-progress {
+      font-family: var(--f-small);
+      font-size: 14px;
+      color: var(--wood-d);
+    }
+
+    /* 한자 풀이: 상자 없이, 독음은 위에, 뜻은 아래에 파란 꺾쇠로 잇는다 */
+    .hanzi-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 6px;
+      padding: 4px 0;
+    }
+    .hanzi-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2px 6px;
+      min-width: 58px;
+    }
+    .hanzi-sound {
+      order: 0;
+      font-family: var(--f-small);
+      font-size: 14px;
+      color: var(--seal);
+      letter-spacing: 2px;
+    }
+    .hanzi-char {
+      order: 1;
+      font-family: var(--f-hanja);
+      font-size: 34px;
+      font-weight: 700;
+      color: #241D16;
+      line-height: 1.2;
+      border-bottom: 1.5px solid var(--blue);
+      padding: 0 4px;
+    }
+    .hanzi-mean {
+      order: 2;
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 3px;
+      font-family: var(--f-small);
+      font-size: 13px;
+      color: var(--ink-light);
+      margin-top: 0;
+    }
+    .hanzi-mean::before {
+      content: '';
+      flex: none;
+      width: 6px;
+      height: 9px;
+      border-left: 1.5px solid var(--blue);
+      border-bottom: 1.5px solid var(--blue);
+    }
+
+    /* 해석 & 쉬운 풀이 */
+    .expl-mean {
+      background: var(--paper-2);
+      border-left: 3px solid var(--line);
+      padding: 12px 14px;
+      border-radius: 2px 8px 8px 2px;
+      font-family: var(--f-body);
+      font-size: 19px;
+      font-weight: 700;
+      color: #2B2016;
+      line-height: 1.55;
+    }
+    .expl-note {
+      font-family: var(--f-body);
+      font-size: 16px;
+      color: #463F37;
+      line-height: 1.75;
+      background: rgba(110, 154, 80, 0.08);
+      border: 1px dashed rgba(63, 107, 36, 0.45);
+      border-radius: 8px;
+      padding: 11px 14px;
+    }
+    .expl-note b {
+      color: var(--leaf-d);
+    }
+
+    /* Prev / Next — 찰흙 덩이 단추 */
+    .expl-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .step-btn {
+      flex: 1;
+      padding: 11px 12px 10px;
+      border: none;
+      border-radius: 44% 56% 50% 50% / 60% 48% 52% 40%;
+      background: var(--clay);
+      font-family: var(--f-pen);
+      font-size: 20px;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    #next-btn {
+      background: var(--clay-coral);
+      color: #FFF;
+    }
+    .step-btn:active:not(:disabled) {
+      filter: brightness(0.94);
+    }
+    .step-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    /* Next Stage CTA Banner — 먹빛 띠 */
+    .next-stage-banner {
+      background: #4F3D2C;
+      color: #FFF;
+      border: none;
+      border-radius: 10px;
+      box-shadow: inset 0 0 0 5px #4F3D2C, inset 0 0 0 6px rgba(255, 236, 210, 0.35);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      margin-top: 14px;
+    }
+    .next-stage-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .next-stage-info .title {
+      font-family: var(--f-pen);
+      font-size: 22px;
+    }
+    .next-stage-info .desc {
+      font-family: var(--f-small);
+      font-size: 14px;
+      color: #EADBC8;
+    }
+    .next-stage-arrow {
+      font-size: 24px;
+      color: var(--clay-coral);
+    }
+
+    /* Stage 2: Gangdok (Quiz) */
+    .quiz-card {
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      box-shadow: var(--frame);
+      border-radius: 10px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .quiz-num {
+      display: inline-block;
+      border: 1px solid var(--line-soft);
+      color: var(--wood-d);
+      font-family: var(--f-small);
+      font-size: 13px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .quiz-question {
+      font-family: var(--f-body);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .quiz-question b {
+      font-family: var(--f-hanja);
+      color: var(--seal);
+    }
+    .quiz-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .choice-btn {
+      padding: 13px 16px;
+      background: #FFFDF7;
+      border: 1.5px solid var(--line-soft);
+      border-radius: 8px;
+      font-family: var(--f-body);
+      font-size: 17px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .choice-btn:active:not(:disabled) {
+      background: var(--paper-2);
+    }
+    .choice-btn.correct {
+      background: #EAF4E3;
+      border-color: var(--leaf-d);
+      color: var(--leaf-d);
+    }
+    .choice-btn.wrong {
+      background: #FDE8EC;
+      border-color: #C94D71;
+      color: #B33959;
+    }
+    .quiz-result-msg {
+      font-family: var(--f-body);
+      font-size: 16px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: none;
+      line-height: 1.5;
+    }
+    .quiz-result-msg.show {
+      display: block;
+    }
+
+    /* Stage 3: 구문 배강 (한자 순서 배열) — 원고지 칸 */
+    .baegang-card {
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      box-shadow: var(--frame);
+      border-radius: 10px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .baegang-prompt {
+      background: var(--paper-2);
+      border-left: 3px solid var(--line);
+      padding: 12px 14px;
+      border-radius: 2px 8px 8px 2px;
+      font-family: var(--f-body);
+      font-size: 18px;
+      font-weight: 700;
+      color: #2B2016;
+      line-height: 1.55;
+    }
+    .baegang-slots {
+      min-height: 76px;
+      background: #FFFDF7;
+      border: 1.5px dashed var(--line-soft);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+    .baegang-slots.empty::before {
+      content: '아래 한자 조각을 순서대로 눌러 보세요';
+      font-family: var(--f-small);
+      font-size: 15px;
+      color: var(--ink-light);
+    }
+    .baegang-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+      padding: 4px 0;
+    }
+    .tile-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 2px;
+      background: #FFFDF7;
+      border: 1.5px solid #C98577;
+      box-shadow: inset 0 0 0 3px #FFFDF7, inset 0 0 0 4px rgba(201, 133, 119, 0.35);
+      font-family: var(--f-hanja);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tile-btn:active:not(:disabled) {
+      background: var(--paper-2);
+    }
+    .tile-btn.used {
+      opacity: 0.25;
+      cursor: default;
+    }
+    .tile-btn.placed {
+      background: #FFF1E6;
+      border-color: var(--seal);
+      box-shadow: inset 0 0 0 3px #FFF1E6, inset 0 0 0 4px var(--seal-soft);
+    }
+    .baegang-tools {
+      display: flex;
+      gap: 10px;
+    }
+    .baegang-status {
+      padding: 14px;
+      border-radius: 8px;
+      font-family: var(--f-body);
+      font-size: 16px;
+      text-align: center;
+      line-height: 1.6;
+      display: none;
+    }
+    .baegang-status.show {
+      display: block;
+    }
+    .baegang-status.success {
+      background: #EAF4E3;
+      border: 1.5px solid var(--leaf-d);
+      color: var(--leaf-d);
+    }
+    .baegang-status.error {
+      background: #FDE8EC;
+      border: 1.5px solid #C94D71;
+      color: #B33959;
+    }
+
+    /* 배강 완료 후 아이템 선물 화면 */
+    .reward-card {
+      background: var(--paper);
+      border: 1.5px solid var(--coin);
+      box-shadow: inset 0 0 0 6px var(--paper), inset 0 0 0 7px rgba(201, 138, 43, 0.4);
+      border-radius: 12px;
+      padding: 28px 20px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: slideIn 0.28s ease-out;
+      margin-top: 8px;
+    }
+    .reward-badge {
+      background: #FFF3D6;
+      border: 1.5px solid var(--coin);
+      color: #8A5A10;
+      font-family: var(--f-pen);
+      font-size: 18px;
+      padding: 3px 16px;
+      border-radius: 999px;
+    }
+    .reward-title {
+      font-family: var(--f-pen);
+      font-size: 27px;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .reward-item-box {
+      width: 100%;
+      background: var(--paper-2);
+      border-radius: 10px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .reward-item-name {
+      font-family: var(--f-pen);
+      font-size: 22px;
+      color: var(--wood-d);
+    }
+    .reward-item-desc {
+      font-family: var(--f-body);
+      font-size: 15px;
+      color: var(--ink-light);
+      line-height: 1.6;
+    }
+    .reward-coins {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF8E7;
+      border: 1px solid var(--coin);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-family: var(--f-small);
+      font-size: 15px;
+      color: #8F5606;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <button class="back-btn" onclick="switchStep(1)">← 목차</button>
+      <div class="header-title">교과서 성어와 속담</div>
+      <div class="header-badge">雲橋書堂</div>
+    </header>
+
+    <!-- 3단계 학습 메뉴. 맨 끝은 누르는 칸이 아니라, 배강을 마치면 받을 선물을 미리 보여 준다 -->
+    <nav class="step-nav">
+      <button class="step-tab active" id="tab-step1" onclick="switchStep(1)"><span class="tab-no">1</span>원문·백독</button>
+      <button class="step-tab" id="tab-step2" onclick="switchStep(2)"><span class="tab-no">2</span>구문 강독</button>
+      <button class="step-tab" id="tab-step3" onclick="switchStep(3)"><span class="tab-no">3</span>구문 배강</button>
+      <div class="step-gift" title="배강을 마치면 받는 선물: 고목 그루터기와 토끼">
+        <i><svg width="34" height="30" viewBox="30 34 64 50" aria-hidden="true">
+          <path d="M35 76 L39 46 L68 46 L72 76 Z" fill="#8B5A2B" stroke="#5A3918" stroke-width="2.5"/>
+          <ellipse cx="53.5" cy="46" rx="14.5" ry="5" fill="#D4A373" stroke="#5A3918" stroke-width="2"/>
+          <ellipse cx="81" cy="67" rx="11" ry="12" fill="#FFFDF8" stroke="#5A3918" stroke-width="2"/>
+          <circle cx="81" cy="52" r="8" fill="#FFFDF8" stroke="#5A3918" stroke-width="2"/>
+          <ellipse cx="77" cy="40" rx="2.6" ry="7" fill="#FFFDF8" stroke="#5A3918" stroke-width="1.8"/>
+          <ellipse cx="85" cy="40" rx="2.6" ry="7" fill="#FFFDF8" stroke="#5A3918" stroke-width="1.8"/>
+        </svg></i>
+        배강 선물
+      </div>
+    </nav>
+
+    <main>
+      <!-- STEP 1: 원문 일독 + 구문 백독 -->
+      <section id="step1-content">
+        <div id="passage-view">
+          <div class="passage-wrap">
+            <div class="passage-meta">
+              <b>守株待兔</b>
+              <span>그루터기를 지키며 토끼를 기다리다</span>
+            </div>
+            <div class="phrases-container" id="phrases-container"></div>
+          </div>
+        </div>
+
+        <div class="expl-panel hidden" id="expl-panel">
+          <div class="expl-header">
+            <span class="expl-tag" id="expl-tag">구문 백독 · 제 1구</span>
+            <div class="expl-header-right">
+              <span class="expl-progress" id="expl-progress">1 / 6</span>
+              <button type="button" class="expl-close" onclick="closeExpl()" aria-label="닫기">×</button>
+            </div>
+          </div>
+
+          <div class="expl-phrase-title" id="expl-phrase-title"></div>
+          <div class="hanzi-row" id="hanzi-row"></div>
+          <div class="expl-mean" id="expl-mean"></div>
+          <div class="expl-note" id="expl-note"></div>
+
+          <div class="expl-actions" style="margin-top:auto;">
+            <button class="step-btn" id="prev-btn" onclick="prevPhrase()">← 이전 구절</button>
+            <button class="step-btn" id="next-btn" onclick="nextPhrase()">다음 구절 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: 구문 강독 (퀴즈) -->
+      <section id="step2-content" class="hidden">
+        <div class="quiz-card" id="quiz-1" style="margin-top:0;">
+          <span class="quiz-num">문제 1 / 3</span>
+          <div class="quiz-question">「因釋其耒而守株」에서 <b>釋(석)</b>의 뜻은?</div>
+          <div class="quiz-choices">
+            <button class="choice-btn" onclick="checkQuiz(1, 0, this)">1. 풀이하다</button>
+            <button class="choice-btn" onclick="checkQuiz(1, 0, this)">2. 잡다</button>
+            <button class="choice-btn" onclick="checkQuiz(1, 0, this)">3. 고치다</button>
+            <button class="choice-btn" onclick="checkQuiz(1, 1, this)">4. 놓다 (내려놓다)</button>
+          </div>
+          <div class="quiz-result-msg" id="quiz-msg-1"></div>
+        </div>
+
+        <div class="quiz-card" id="quiz-2">
+          <span class="quiz-num">문제 2 / 3</span>
+          <div class="quiz-question">「而身為宋國笑」의 올바른 풀이는?</div>
+          <div class="quiz-choices">
+            <button class="choice-btn" onclick="checkQuiz(2, 0, this)">1. 송나라 사람들을 비웃었다</button>
+            <button class="choice-btn" onclick="checkQuiz(2, 1, this)">2. 자신이 송나라의 웃음거리가 되었다</button>
+            <button class="choice-btn" onclick="checkQuiz(2, 0, this)">3. 송나라에서 웃는 법을 배웠다</button>
+            <button class="choice-btn" onclick="checkQuiz(2, 0, this)">4. 송나라를 위해 기쁘게 웃었다</button>
+          </div>
+          <div class="quiz-result-msg" id="quiz-msg-2"></div>
+        </div>
+
+        <div class="quiz-card" id="quiz-3">
+          <span class="quiz-num">문제 3 / 3</span>
+          <div class="quiz-question">성어 <b>守株待兔</b>가 뜻하는 것은?</div>
+          <div class="quiz-choices">
+            <button class="choice-btn" onclick="checkQuiz(3, 0, this)">1. 그루터기를 뽑아 부지런히 밭을 넓힘</button>
+            <button class="choice-btn" onclick="checkQuiz(3, 1, this)">2. 지난 요행을 다시 바라며 융통성 없이 기다림</button>
+            <button class="choice-btn" onclick="checkQuiz(3, 0, this)">3. 토끼처럼 민첩하고 빠르게 대처함</button>
+            <button class="choice-btn" onclick="checkQuiz(3, 0, this)">4. 자연을 사랑하며 숲을 가꿈</button>
+          </div>
+          <div class="quiz-result-msg" id="quiz-msg-3"></div>
+        </div>
+
+        <button class="next-stage-banner" onclick="switchStep(3)">
+          <div class="next-stage-info">
+            <div class="title">마지막! 구문 배강으로 넘어가기</div>
+            <div class="desc">한자 글자를 순서대로 놓아 문장 완성하기</div>
+          </div>
+          <div class="next-stage-arrow">→</div>
+        </button>
+      </section>
+
+      <!-- STEP 3: 구문 배강 (한자 배열 문제) -->
+      <section id="step3-content" class="hidden">
+        <div class="baegang-card" id="baegang-card" style="margin-top:0;">
+          <span class="quiz-num">배강 문제 1 / 1</span>
+          <div class="baegang-prompt">
+            “토끼는 다시 얻을 수 없었고,<br>그는 송나라의 웃음거리가 되었다.”
+          </div>
+
+          <!-- 놓인 글자 슬롯 -->
+          <div class="baegang-slots empty" id="baegang-slots"></div>
+
+          <!-- 선택할 한자 타일 -->
+          <div class="baegang-tiles" id="baegang-tiles"></div>
+
+          <div class="baegang-tools">
+            <button class="step-btn" onclick="resetBaegang()">↺ 처음부터 다시</button>
+          </div>
+
+          <div class="baegang-status" id="baegang-status"></div>
+        </div>
+
+        <!-- 배강 완료 시 나타나는 아이템 선물 화면 -->
+        <div class="reward-card hidden" id="reward-card">
+          <span class="reward-badge">🎉 守株待兔 배강 완료!</span>
+          <div class="reward-title">정원 선물이 도착했어요</div>
+
+          <div class="reward-item-box">
+            <svg width="110" height="92" viewBox="0 0 110 92" aria-hidden="true">
+              <ellipse cx="55" cy="80" rx="40" ry="7" fill="#D9C5A3"/>
+              <!-- 그루터기 -->
+              <path d="M35 76 L39 46 L68 46 L72 76 Z" fill="#8B5A2B" stroke="#5A3918" stroke-width="2.5"/>
+              <ellipse cx="53.5" cy="46" rx="14.5" ry="5" fill="#D4A373" stroke="#5A3918" stroke-width="2"/>
+              <ellipse cx="53.5" cy="46" rx="8" ry="2.5" fill="none" stroke="#9C6B3B" stroke-width="1.5"/>
+              <!-- 토끼 -->
+              <ellipse cx="81" cy="67" rx="11" ry="12" fill="#FFFDF8" stroke="#5A3918" stroke-width="2"/>
+              <circle cx="81" cy="52" r="8" fill="#FFFDF8" stroke="#5A3918" stroke-width="2"/>
+              <ellipse cx="77" cy="40" rx="2.6" ry="7" fill="#FFFDF8" stroke="#5A3918" stroke-width="1.8"/>
+              <ellipse cx="85" cy="40" rx="2.6" ry="7" fill="#FFFDF8" stroke="#5A3918" stroke-width="1.8"/>
+              <circle cx="79" cy="51" r="1.3" fill="#2E2924"/>
+              <circle cx="84" cy="51" r="1.3" fill="#2E2924"/>
+            </svg>
+            <div class="reward-item-name">고목 그루터기와 토끼</div>
+            <div class="reward-item-desc">『한비자』 수주대토 이야기를 품은 정원 장식이에요.<br>나의 정원 마당에 놓아 꾸며 보세요!</div>
+          </div>
+
+          <div class="reward-coins">🪙 +30 전 · 🌱 성장수 +1</div>
+
+          <div class="expl-actions" style="width:100%;">
+            <button class="step-btn" onclick="resetBaegang()">다시 풀기</button>
+            <button class="step-btn" style="background:var(--wood-d); color:#FFF;" onclick="switchStep(1)">원문으로 돌아가기</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const phrasesData = [
+      {
+        id: 0,
+        text: "宋人有耕者",
+        hanzi: [
+          { char: "宋", sound: "송", mean: "송나라" },
+          { char: "人", sound: "인", mean: "사람" },
+          { char: "有", sound: "유", mean: "있다" },
+          { char: "耕", sound: "경", mean: "밭 갈다" },
+          { char: "者", sound: "자", mean: "~하는 이" }
+        ],
+        translation: "송나라 사람 중에 밭을 가는 이가 있었다.",
+        note: "<b>쉬운 풀이:</b> <b>有</b>는 '~이 있다', <b>者</b>는 '~하는 사람'이에요. 그래서 <b>有耕者</b>를 합치면 '밭 가는 사람이 있었다'가 됩니다."
+      },
+      {
+        id: 1,
+        text: "田中有株",
+        hanzi: [
+          { char: "田", sound: "전", mean: "밭" },
+          { char: "中", sound: "중", mean: "가운데" },
+          { char: "有", sound: "유", mean: "있다" },
+          { char: "株", sound: "주", mean: "그루터기" }
+        ],
+        translation: "밭 한가운데에 그루터기가 하나 있었다.",
+        note: "<b>쉬운 풀이:</b> <b>株(주)</b>는 나무를 베어 내고 남은 밑동, 즉 '그루터기'를 말해요."
+      },
+      {
+        id: 2,
+        text: "兔走觸株 折頸而死",
+        hanzi: [
+          { char: "兔", sound: "토", mean: "토끼" },
+          { char: "走", sound: "주", mean: "달리다" },
+          { char: "觸", sound: "촉", mean: "부딪히다" },
+          { char: "株", sound: "주", mean: "그루터기" },
+          { char: "折", sound: "절", mean: "부러지다" },
+          { char: "頸", sound: "경", mean: "목" },
+          { char: "而", sound: "이", mean: "~해서" },
+          { char: "死", sound: "사", mean: "죽다" }
+        ],
+        translation: "토끼가 달리다가 그루터기에 부딪혀, 목이 부러져 죽었다.",
+        note: "<b>쉬운 풀이:</b> 한문에서 <b>走(주)</b>는 '걷다'가 아니라 <b>'힘껏 달리다'</b>라는 뜻이에요. 토끼가 달려와 부딪힌 모습이 생생하게 그려지죠."
+      },
+      {
+        id: 3,
+        text: "因釋其耒而守株",
+        hanzi: [
+          { char: "因", sound: "인", mean: "그리하여" },
+          { char: "釋", sound: "석", mean: "놓다" },
+          { char: "其", sound: "기", mean: "그의" },
+          { char: "耒", sound: "뢰", mean: "쟁기" },
+          { char: "而", sound: "이", mean: "그리고" },
+          { char: "守", sound: "수", mean: "지키다" },
+          { char: "株", sound: "주", mean: "그루터기" }
+        ],
+        translation: "그리하여 농부는 쟁기를 놓고 그루터기만 지켰다.",
+        note: "<b>쉬운 풀이:</b> <b>釋(석)</b>은 '손에서 내려놓다', <b>耒(뢰)</b>는 밭을 가는 '쟁기'예요. 일하던 쟁기까지 내려놓고 그루터기 옆에 앉아 버린 거예요."
+      },
+      {
+        id: 4,
+        text: "冀復得兔",
+        hanzi: [
+          { char: "冀", sound: "기", mean: "바라다" },
+          { char: "復", sound: "부", mean: "다시" },
+          { char: "得", sound: "득", mean: "얻다" },
+          { char: "兔", sound: "토", mean: "토끼" }
+        ],
+        translation: "다시 토끼를 얻기를 바라면서였다.",
+        note: "<b>쉬운 풀이:</b> <b>冀(기)</b>는 '간절히 바라다', <b>復(부)</b>는 '다시'라는 뜻이에요."
+      },
+      {
+        id: 5,
+        text: "兔不可復得 而身為宋國笑",
+        hanzi: [
+          { char: "兔", sound: "토", mean: "토끼" },
+          { char: "不", sound: "불", mean: "아니다" },
+          { char: "可", sound: "가", mean: "할 수 있다" },
+          { char: "復", sound: "부", mean: "다시" },
+          { char: "得", sound: "득", mean: "얻다" },
+          { char: "而", sound: "이", mean: "그러나" },
+          { char: "身", sound: "신", mean: "자신" },
+          { char: "為", sound: "위", mean: "~이 되다" },
+          { char: "宋", sound: "송", mean: "송나라" },
+          { char: "國", sound: "국", mean: "나라" },
+          { char: "笑", sound: "소", mean: "웃음거리" }
+        ],
+        translation: "토끼는 다시 얻을 수 없었고, 자신은 송나라의 웃음거리가 되었다.",
+        note: "<b>쉬운 풀이:</b> <b>為 A 笑</b>는 'A의 웃음거리가 되다'라는 뜻이에요. 우연히 얻은 행운을 또 바라다 결국 남들의 비웃음만 사게 되었다는 이야기예요."
+      }
+    ];
+
+    let currentPhraseIdx = -1;
+    const readSet = new Set();
+
+    function initPhrases() {
+      const container = document.getElementById('phrases-container');
+      container.innerHTML = '';
+
+      phrasesData.forEach((item, idx) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `phrase-chip ${idx === currentPhraseIdx ? 'active' : ''} ${readSet.has(idx) ? 'read' : ''}`;
+        chip.id = `phrase-chip-${idx}`;
+        chip.textContent = item.text;
+        chip.onclick = () => selectPhrase(idx);
+        container.appendChild(chip);
+      });
+    }
+
+    function selectPhrase(idx) {
+      currentPhraseIdx = idx;
+      readSet.add(idx);
+
+      phrasesData.forEach((_, i) => {
+        const el = document.getElementById(`phrase-chip-${i}`);
+        if (el) {
+          el.className = `phrase-chip ${i === currentPhraseIdx ? 'active' : ''} ${readSet.has(i) ? 'read' : ''}`;
+        }
+      });
+
+      document.getElementById('passage-view').classList.add('hidden');
+      document.getElementById('expl-panel').classList.remove('hidden');
+      renderExpl(idx);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeExpl() {
+      currentPhraseIdx = -1;
+      document.getElementById('expl-panel').classList.add('hidden');
+      document.getElementById('passage-view').classList.remove('hidden');
+      phrasesData.forEach((_, i) => {
+        const el = document.getElementById(`phrase-chip-${i}`);
+        if (el) {
+          el.className = `phrase-chip ${readSet.has(i) ? 'read' : ''}`;
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderExpl(idx) {
+      const data = phrasesData[idx];
+      document.getElementById('expl-tag').textContent = `구문 백독 · 제 ${idx + 1}구`;
+      document.getElementById('expl-progress').textContent = `${idx + 1} / ${phrasesData.length}`;
+      document.getElementById('expl-phrase-title').textContent = data.text;
+
+      const hanziRow = document.getElementById('hanzi-row');
+      hanziRow.innerHTML = '';
+      data.hanzi.forEach(h => {
+        const item = document.createElement('div');
+        item.className = 'hanzi-item';
+        item.innerHTML = `
+          <span class="hanzi-char">${h.char}</span>
+          <span class="hanzi-sound">${h.sound}</span>
+          <span class="hanzi-mean">${h.mean}</span>
+        `;
+        hanziRow.appendChild(item);
+      });
+
+      document.getElementById('expl-mean').textContent = data.translation;
+      document.getElementById('expl-note').innerHTML = data.note;
+
+      document.getElementById('prev-btn').disabled = (idx === 0);
+      document.getElementById('next-btn').disabled = (idx === phrasesData.length - 1);
+    }
+
+    function prevPhrase() {
+      if (currentPhraseIdx > 0) selectPhrase(currentPhraseIdx - 1);
+    }
+
+    function nextPhrase() {
+      if (currentPhraseIdx < phrasesData.length - 1) selectPhrase(currentPhraseIdx + 1);
+    }
+
+    function switchStep(stepNum) {
+      document.getElementById('step1-content').classList.toggle('hidden', stepNum !== 1);
+      document.getElementById('step2-content').classList.toggle('hidden', stepNum !== 2);
+      document.getElementById('step3-content').classList.toggle('hidden', stepNum !== 3);
+
+      document.getElementById('tab-step1').className = `step-tab ${stepNum === 1 ? 'active' : ''}`;
+      document.getElementById('tab-step2').className = `step-tab ${stepNum === 2 ? 'active' : ''}`;
+      document.getElementById('tab-step3').className = `step-tab ${stepNum === 3 ? 'active' : ''}`;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function checkQuiz(qNum, isCorrect, btnEl) {
+      const parent = btnEl.parentElement;
+      const buttons = parent.querySelectorAll('.choice-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      const msgEl = document.getElementById(`quiz-msg-${qNum}`);
+      msgEl.classList.add('show');
+
+      if (isCorrect) {
+        btnEl.classList.add('correct');
+        msgEl.style.background = '#EAF4E3';
+        msgEl.style.color = '#386020';
+        msgEl.innerHTML = '<b>정답이에요! 👏</b> 구절 뜻을 정확히 기억하고 계시네요.';
+      } else {
+        btnEl.classList.add('wrong');
+        msgEl.style.background = '#FDE8EC';
+        msgEl.style.color = '#B33959';
+        msgEl.innerHTML = '<b>아쉬워요!</b> 앞 단계의 한자 풀이를 한 번 더 보고 오셔도 좋아요.';
+      }
+    }
+
+    /* 배강 문제 로직 */
+    const baegangAnswer = ["兔", "不", "可", "復", "得", "而", "身", "為", "宋", "國", "笑"];
+    const baegangPool = ["宋", "兔", "不", "可", "國", "而", "身", "為", "笑", "復", "得"];
+    let placedIndices = []; // pool index list
+
+    function renderBaegang() {
+      const slotsEl = document.getElementById('baegang-slots');
+      const tilesEl = document.getElementById('baegang-tiles');
+      const statusEl = document.getElementById('baegang-status');
+
+      slotsEl.innerHTML = '';
+      if (placedIndices.length === 0) {
+        slotsEl.classList.add('empty');
+      } else {
+        slotsEl.classList.remove('empty');
+        placedIndices.forEach((poolIdx, slotPos) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tile-btn placed';
+          btn.textContent = baegangPool[poolIdx];
+          btn.onclick = () => removePlacedTile(slotPos);
+          slotsEl.appendChild(btn);
+        });
+      }
+
+      tilesEl.innerHTML = '';
+      baegangPool.forEach((char, idx) => {
+        const isUsed = placedIndices.includes(idx);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `tile-btn ${isUsed ? 'used' : ''}`;
+        btn.textContent = char;
+        btn.disabled = isUsed;
+        btn.onclick = () => pickTile(idx);
+        tilesEl.appendChild(btn);
+      });
+
+      // 11글자 모두 놓였을 때 자동 판정
+      if (placedIndices.length === baegangAnswer.length) {
+        const userStr = placedIndices.map(i => baegangPool[i]).join('');
+        const ansStr = baegangAnswer.join('');
+        if (userStr === ansStr) {
+          document.getElementById('baegang-card').classList.add('hidden');
+          document.getElementById('reward-card').classList.remove('hidden');
+        } else {
+          statusEl.className = 'baegang-status show error';
+          statusEl.innerHTML = '순서가 조금 달라요. 위 칸 글자를 눌러 빼거나 <b>처음부터 다시</b>를 눌러 맞춰 보세요.';
+        }
+      } else {
+        statusEl.className = 'baegang-status';
+        statusEl.innerHTML = '';
+      }
+    }
+
+    function pickTile(poolIdx) {
+      if (!placedIndices.includes(poolIdx)) {
+        placedIndices.push(poolIdx);
+        renderBaegang();
+      }
+    }
+
+    function removePlacedTile(slotPos) {
+      placedIndices.splice(slotPos, 1);
+      renderBaegang();
+    }
+
+    function resetBaegang() {
+      placedIndices = [];
+      document.getElementById('baegang-card').classList.remove('hidden');
+      document.getElementById('reward-card').classList.add('hidden');
+      renderBaegang();
+    }
+
+    initPhrases();
+    renderBaegang();
+  </script>
+</body>
+</html>
