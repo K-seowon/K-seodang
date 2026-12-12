@@ -6,7 +6,7 @@
 <title>운교서당</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Hi+Melody&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#3D3A36; --hanji:#FBF3E4; --hanji-2:#F2E4CB;
@@ -463,6 +463,762 @@ button.cell{cursor:pointer}
 .neighbor-row:last-child{margin-bottom:0}
 .neighbor-row .nname{font-size:19px;font-weight:700;flex:1}
 .neighbor-row .nchars{font-size:15px;color:#7A6E5E}
+
+/* ── 교과서 성어와 속담: 성어 한 편 학습 화면(#syView). 이름은 모두 sy-로 시작한다 ── */
+#syView {
+  --ink: #2E2924;
+  --ink-light: #6A6157;
+  --paper: #FDF8EC;
+  --paper-2: #F4EAD4;
+  --line: #8B6B4A;
+  --line-soft: rgba(139, 107, 74, 0.38);
+  --wood-d: #7A5F45;
+  --seal: #B8392E;
+  --seal-soft: rgba(184, 57, 46, 0.35);
+  --blue: #3F7DB3;
+  --leaf-d: #3F6B24;
+  --coin: #C98A2B;
+  --clay: #E8D2B2;
+  --clay-coral: #E58E70;
+  /* 글씨체: 메뉴·이름표는 펜 손글씨, 본문은 바탕, 작은 글씨는 돋움, 한자는 해서 손글씨 */
+  --f-pen: 'Hi Melody', 'Gowun Dodum', sans-serif;
+  --f-body: 'Gowun Batang', 'Batang', serif;
+  --f-small: 'Gowun Dodum', sans-serif;
+  --f-hanja: 'LXGW WenKai TC', 'Noto Serif KR', 'Batang', serif;
+  /* 판본 테두리(광곽)처럼 바깥 선 안에 가는 선을 한 줄 더 두른다. 그림자 없이 선으로만 */
+  --frame: inset 0 0 0 5px var(--paper), inset 0 0 0 6px var(--line-soft);
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+  font-family: var(--f-body);
+  color: var(--ink);
+  /* 정원 배경: 빈 마당이 화면 가운데 오게 하고, 한지 막을 덮어 옅게. 글을 내려도 배경은 그대로 */
+  background:
+    linear-gradient(180deg, rgba(251,245,232,0.62) 0%, rgba(251,245,232,0.70) 100%),
+    url('bg/성어배경.png') 50% 75% / cover no-repeat,
+    #EFE6D2;
+}
+#syView.on { display: flex; }
+#syView * { box-sizing: border-box; margin: 0; padding: 0; }
+#syView .sy-top, #syView .sy-step-nav, #syView .sy-main { position: relative; z-index: 1; }
+/* Top Bar — 한지 띠 */
+#syView .sy-top{
+  background: #1E2B47;
+  padding: calc(env(safe-area-inset-top) + 10px) 14px 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+/* 빚은 찰흙 덩이 같은 단추 */
+#syView .sy-back-btn{
+  background: var(--clay);
+  border: none;
+  border-radius: 46% 54% 52% 48% / 58% 46% 54% 42%;
+  padding: 7px 14px 6px;
+  font-family: var(--f-pen);
+  font-size: 19px;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-text-stroke: 0.5px currentColor;
+}
+#syView .sy-back-btn:active{ filter: brightness(0.94); }
+/* Step Nav — 상자 없이 손글씨 이름만, 지금 단계에는 붓 자국 */
+#syView .sy-step-nav{
+  display: flex;
+  align-items: center;
+  background: #1E2B47;
+  border-bottom: 3px double #C9A86A;
+  padding: 2px 8px 8px;
+  gap: 4px;
+}
+#syView .sy-step-tab{
+  flex: 1;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 2px 9px;
+  font-family: var(--f-pen);
+  font-size: clamp(16px, 4.6vw, 20px);
+  white-space: nowrap;
+  background: none;
+  border: none;
+  color: #F3E8D2;
+  -webkit-text-stroke: 0.5px currentColor;
+  cursor: pointer;
+}
+#syView .sy-tab-no{
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid #F3E8D2;
+  color: #F3E8D2;
+  -webkit-text-stroke: 0;
+  font-family: var(--f-small);
+  font-size: 12px;
+  line-height: 17px;
+}
+#syView .sy-step-tab.sy-active{
+  color: #FFFFFF;
+}
+/* 배강 선물 미리 보기: 이 학습을 마치면 받는 정원 장식 */
+#syView .sy-step-gift{
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 4px 0;
+  color: #F6C96B;
+  font-family: var(--f-pen);
+  font-size: 14px;
+  line-height: 1;
+}
+#syView .sy-step-gift i{
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #F8F0DE;
+  box-shadow: 0 0 0 2px #F6C96B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#syView .sy-step-tab.sy-active::after{
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 3px;
+  height: 6px;
+  border-radius: 6px 2px 6px 2px;
+  background: var(--clay-coral);
+  opacity: 0.75;
+  transform: rotate(-1.5deg);
+}
+#syView .sy-step-tab.sy-active .sy-tab-no{
+  background: var(--seal);
+  border-color: var(--seal);
+  color: #FFF;
+}
+
+/* Main Container */
+#syView .sy-main{
+  flex: 1;
+  padding: 16px 14px calc(env(safe-area-inset-bottom) + 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Section Header */
+#syView .sy-sec-head{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--frame);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+#syView .sy-sec-title{
+  font-family: var(--f-pen);
+  font-size: 24px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#syView .sy-sec-sub{
+  font-family: var(--f-small);
+  font-size: 14px;
+  color: var(--wood-d);
+}
+
+/* 원문 일독 */
+/* 제목은 위에 두고, 원문은 그 아래 남은 화면(빈 마당)의 한가운데에 크게 둔다 */
+#syView #sy-step1, #syView #sy-passage{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#syView .sy-passage-wrap{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 2px 4px;
+  text-align: center;
+}
+#syView .sy-passage-wrap .sy-phrases-container{
+  margin: auto 0;
+}
+/* 제목은 배경 담장 높이쯤에 */
+#syView .sy-passage-wrap .sy-passage-meta{
+  margin-top: 7vh;
+}
+#syView .sy-passage-meta{
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  margin-bottom: 16px;
+  padding: 8px 18px;
+  border-radius: 12px;
+  background: rgba(253, 248, 236, 0.92);
+  border: 1px solid var(--line-soft);
+  font-family: var(--f-pen);
+  font-size: 22px;
+  color: var(--ink);
+  -webkit-text-stroke: 0.5px currentColor;
+}
+#syView .sy-passage-meta b{
+  -webkit-text-stroke: 0;
+  font-family: var(--f-hanja);
+  font-size: 32px;
+  color: var(--seal);
+}
+
+/* 원문: 상자 없이 배경 위에 이어 쓰고, 구절마다 점선 밑줄과 작은 번호를 달아 누를 수 있게 */
+#syView .sy-phrases-container{
+  counter-reset: ph;
+  width: 100%;
+  padding: 6px 4px;
+  line-height: 2.25;
+  /* 상자 없이 배경 위에 바로 쓰므로 글자 둘레에 한지색 번짐을 둘러 또렷하게 */
+  text-shadow: 0 0 6px rgba(251, 245, 232, 0.95), 0 0 2px rgba(251, 245, 232, 0.95);
+}
+#syView .sy-phrase-chip{
+  counter-increment: ph;
+  /* 누르는 구절마다 한 줄씩 */
+  display: block;
+  width: fit-content;
+  margin: 0 auto 6px;
+  line-height: 1.4;
+  padding: 2px 3px 1px;
+  border: none;
+  border-bottom: 2px dotted var(--line);
+  border-radius: 3px 3px 0 0;
+  background: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  font-family: var(--f-hanja);
+  font-size: clamp(30px, 8.4vw, 38px);
+  font-weight: 700;
+  letter-spacing: 1px;
+  /* 구절 한가운데서 줄이 바뀌지 않게: 줄은 구절 사이나 쉼표 뒤에서만 바뀐다 */
+  word-break: keep-all;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  user-select: none;
+}
+#syView .sy-phrase-chip::before{
+  content: counter(ph);
+  font-family: var(--f-small);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--seal);
+  vertical-align: super;
+  margin-right: 2px;
+}
+#syView .sy-phrase-chip:active{
+  background: var(--paper-2);
+}
+#syView .sy-phrase-chip.sy-active{
+  background: #FFF1E6;
+  border-bottom: 2px solid var(--seal);
+}
+#syView .sy-phrase-chip.sy-read{
+  border-bottom: 2px solid rgba(63, 107, 36, 0.55);
+}
+#syView .sy-phrase-chip.sy-read::after{
+  content: '✓';
+  font-family: var(--f-small);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--leaf-d);
+  vertical-align: super;
+  margin-left: 1px;
+}
+
+/* Explanation Panel (구문 백독 전체 화면형) */
+#syView .sy-expl-panel{
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  box-shadow: inset 0 0 0 6px var(--paper), inset 0 0 0 7px var(--line-soft);
+  border-radius: 10px;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 6px;
+  min-height: calc(100vh - 210px);
+  animation: sySlideIn 0.2s ease-out;
+}
+#syView .sy-expl-phrase-title{
+  font-family: var(--f-hanja);
+  font-size: 36px;
+  font-weight: 700;
+  color: #1E1712;
+  text-align: center;
+  padding: 6px 0 2px;
+  letter-spacing: 2px;
+  word-break: keep-all;
+}
+@keyframes sySlideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#syView .sy-expl-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1.5px dashed var(--line-soft);
+  padding-bottom: 10px;
+  gap: 8px;
+}
+#syView .sy-expl-header-right{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#syView .sy-expl-close{
+  background: var(--clay);
+  border: none;
+  color: var(--ink);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-family: var(--f-small);
+  font-size: 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+/* 구름 모양 이름표 */
+#syView .sy-expl-tag{
+  background: #EAF2F9;
+  border: 1.5px solid #9DBEDB;
+  color: #2F5F87;
+  font-family: var(--f-pen);
+  font-size: 20px;
+  padding: 3px 14px;
+  border-radius: 999px;
+}
+#syView .sy-expl-progress{
+  font-family: var(--f-small);
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* 한자 풀이: 상자 없이, 독음은 위에, 뜻은 아래에 파란 꺾쇠로 잇는다 */
+#syView .sy-hanzi-row{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 6px;
+  padding: 4px 0;
+}
+#syView .sy-hanzi-item{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 6px;
+  min-width: 58px;
+}
+#syView .sy-hanzi-sound{
+  order: 0;
+  font-family: var(--f-small);
+  font-size: 18px;
+  color: #A52A20;
+  letter-spacing: 2px;
+  -webkit-text-stroke: 0.4px currentColor;
+}
+#syView .sy-hanzi-char{
+  order: 1;
+  font-family: var(--f-hanja);
+  font-size: 42px;
+  font-weight: 700;
+  color: #1E1712;
+  line-height: 1.2;
+  border-bottom: 1.5px solid var(--blue);
+  padding: 0 4px;
+}
+#syView .sy-hanzi-mean{
+  order: 2;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 3px;
+  font-family: var(--f-small);
+  font-size: 16px;
+  color: var(--ink);
+  -webkit-text-stroke: 0.3px currentColor;
+  margin-top: 2px;
+}
+#syView .sy-hanzi-mean::before{
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 9px;
+  border-left: 1.5px solid var(--blue);
+  border-bottom: 1.5px solid var(--blue);
+}
+
+/* 해석 & 쉬운 풀이 */
+#syView .sy-expl-mean{
+  background: var(--paper-2);
+  border-left: 3px solid var(--line);
+  padding: 12px 14px;
+  border-radius: 2px 8px 8px 2px;
+  font-family: var(--f-body);
+  font-size: 22px;
+  font-weight: 700;
+  color: #1E1712;
+  line-height: 1.55;
+}
+#syView .sy-expl-note{
+  font-family: var(--f-body);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.75;
+  background: rgba(110, 154, 80, 0.08);
+  border: 1px dashed rgba(63, 107, 36, 0.45);
+  border-radius: 8px;
+  padding: 11px 14px;
+}
+#syView .sy-expl-note b{
+  color: var(--leaf-d);
+}
+
+/* Prev / Next — 찰흙 덩이 단추 */
+#syView .sy-expl-actions{
+  display: flex;
+  gap: 10px;
+  margin-top: 2px;
+}
+#syView .sy-step-btn{
+  flex: 1;
+  padding: 11px 12px 10px;
+  border: none;
+  border-radius: 44% 56% 50% 50% / 60% 48% 52% 40%;
+  background: var(--clay);
+  font-family: var(--f-pen);
+  font-size: 20px;
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#syView #sy-next{
+  background: var(--clay-coral);
+  color: #FFF;
+}
+#syView .sy-step-btn:active:not(:disabled){
+  filter: brightness(0.94);
+}
+#syView .sy-step-btn:disabled{
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Next Stage CTA Banner — 먹빛 띠 */
+#syView .sy-next-stage-banner{
+  background: #4F3D2C;
+  color: #FFF;
+  border: none;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 5px #4F3D2C, inset 0 0 0 6px rgba(255, 236, 210, 0.35);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  margin-top: 14px;
+}
+#syView .sy-next-stage-info{
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#syView .sy-next-stage-info .sy-title{
+  font-family: var(--f-pen);
+  font-size: 22px;
+}
+#syView .sy-next-stage-info .sy-desc{
+  font-family: var(--f-small);
+  font-size: 14px;
+  color: #EADBC8;
+}
+#syView .sy-next-stage-arrow{
+  font-size: 24px;
+  color: var(--clay-coral);
+}
+
+/* Stage 2: Gangdok (Quiz) */
+#syView .sy-quiz-card{
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--frame);
+  border-radius: 10px;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+#syView .sy-quiz-num{
+  display: inline-block;
+  border: 1px solid var(--line-soft);
+  color: var(--wood-d);
+  font-family: var(--f-small);
+  font-size: 13px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  width: fit-content;
+}
+#syView .sy-quiz-question{
+  font-family: var(--f-body);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.55;
+}
+#syView .sy-quiz-question b{
+  font-family: var(--f-hanja);
+  color: var(--seal);
+}
+#syView .sy-quiz-choices{
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+#syView .sy-choice-btn{
+  padding: 13px 16px;
+  background: #FFFDF7;
+  border: 1.5px solid var(--line-soft);
+  border-radius: 8px;
+  font-family: var(--f-body);
+  font-size: 17px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: background 0.12s, border-color 0.12s;
+}
+#syView .sy-choice-btn:active:not(:disabled){
+  background: var(--paper-2);
+}
+#syView .sy-choice-btn.sy-correct{
+  background: #EAF4E3;
+  border-color: var(--leaf-d);
+  color: var(--leaf-d);
+}
+#syView .sy-choice-btn.sy-wrong{
+  background: #FDE8EC;
+  border-color: #C94D71;
+  color: #B33959;
+}
+#syView .sy-quiz-result-msg{
+  font-family: var(--f-body);
+  font-size: 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  display: none;
+  line-height: 1.5;
+}
+#syView .sy-quiz-result-msg.sy-show{
+  display: block;
+}
+
+/* Stage 3: 구문 배강 (한자 순서 배열) — 원고지 칸 */
+#syView .sy-baegang-card{
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--frame);
+  border-radius: 10px;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 12px;
+}
+#syView .sy-baegang-prompt{
+  background: var(--paper-2);
+  border-left: 3px solid var(--line);
+  padding: 12px 14px;
+  border-radius: 2px 8px 8px 2px;
+  font-family: var(--f-body);
+  font-size: 18px;
+  font-weight: 700;
+  color: #2B2016;
+  line-height: 1.55;
+}
+#syView .sy-baegang-slots{
+  min-height: 76px;
+  background: #FFFDF7;
+  border: 1.5px dashed var(--line-soft);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+#syView .sy-baegang-slots.sy-empty::before{
+  content: '아래 한자 조각을 순서대로 눌러 보세요';
+  font-family: var(--f-small);
+  font-size: 15px;
+  color: var(--ink-light);
+}
+#syView .sy-baegang-tiles{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+  padding: 4px 0;
+}
+#syView .sy-tile-btn{
+  width: 50px;
+  height: 50px;
+  border-radius: 2px;
+  background: #FFFDF7;
+  border: 1.5px solid #C98577;
+  box-shadow: inset 0 0 0 3px #FFFDF7, inset 0 0 0 4px rgba(201, 133, 119, 0.35);
+  font-family: var(--f-hanja);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#syView .sy-tile-btn:active:not(:disabled){
+  background: var(--paper-2);
+}
+#syView .sy-tile-btn.sy-used{
+  opacity: 0.25;
+  cursor: default;
+}
+#syView .sy-tile-btn.sy-placed{
+  background: #FFF1E6;
+  border-color: var(--seal);
+  box-shadow: inset 0 0 0 3px #FFF1E6, inset 0 0 0 4px var(--seal-soft);
+}
+#syView .sy-baegang-tools{
+  display: flex;
+  gap: 10px;
+}
+#syView .sy-baegang-status{
+  padding: 14px;
+  border-radius: 8px;
+  font-family: var(--f-body);
+  font-size: 16px;
+  text-align: center;
+  line-height: 1.6;
+  display: none;
+}
+#syView .sy-baegang-status.sy-show{
+  display: block;
+}
+#syView .sy-baegang-status.sy-success{
+  background: #EAF4E3;
+  border: 1.5px solid var(--leaf-d);
+  color: var(--leaf-d);
+}
+#syView .sy-baegang-status.sy-error{
+  background: #FDE8EC;
+  border: 1.5px solid #C94D71;
+  color: #B33959;
+}
+
+/* 배강 완료 후 아이템 선물 화면 */
+#syView .sy-reward-card{
+  background: var(--paper);
+  border: 1.5px solid var(--coin);
+  box-shadow: inset 0 0 0 6px var(--paper), inset 0 0 0 7px rgba(201, 138, 43, 0.4);
+  border-radius: 12px;
+  padding: 28px 20px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: sySlideIn 0.28s ease-out;
+  margin-top: 8px;
+}
+#syView .sy-reward-badge{
+  background: #FFF3D6;
+  border: 1.5px solid var(--coin);
+  color: #8A5A10;
+  font-family: var(--f-pen);
+  font-size: 18px;
+  padding: 3px 16px;
+  border-radius: 999px;
+}
+#syView .sy-reward-title{
+  font-family: var(--f-pen);
+  font-size: 27px;
+  color: var(--ink);
+  line-height: 1.3;
+}
+#syView .sy-reward-item-box{
+  width: 100%;
+  background: var(--paper-2);
+  border-radius: 10px;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#syView .sy-reward-item-name{
+  font-family: var(--f-pen);
+  font-size: 22px;
+  color: var(--wood-d);
+}
+#syView .sy-reward-item-desc{
+  font-family: var(--f-body);
+  font-size: 15px;
+  color: var(--ink-light);
+  line-height: 1.6;
+}
+#syView .sy-reward-coins{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFF8E7;
+  border: 1px solid var(--coin);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-family: var(--f-small);
+  font-size: 15px;
+  color: #8F5606;
+}
+
+#syView .sy-hidden{
+  display: none !important;
+}
 </style>
 </head>
 <body>
@@ -554,6 +1310,7 @@ button.cell{cursor:pointer}
     <div id="wordBubble" class="word-bubble"></div>
   </div>
 
+  <div id="syView" role="dialog" aria-modal="true"></div>
   <div id="toast"></div>
   <div id="rewardPop" aria-live="polite"></div>
   <div id="bagDrop" aria-live="polite"></div>
@@ -1487,7 +2244,7 @@ Object.values(STORIES).forEach(st=>{
    gardenItems.type  reward(학습 보상) / shop(장터)
    draft:true는 원문을 아직 판본과 대조하지 않았다는 표시다. */
 const CLASSICS = [
-  {"id": "shoujudaitu", "branch": "hanmun", "category": "short", "order": 1, "title": "守株待兔", "titleKo": "그루터기를 지키며 토끼를 기다리다", "source": "『韓非子』 「五蠹」", "level": null, "original": "宋人有耕者，田中有株，兔走觸株，折頸而死。因釋其耒而守株，冀復得兔。兔不可復得，而身為宋國笑。", "translation": "송나라 사람 중에 밭가는 이가 있었다. 밭 가운데 그루터기가 있었는데, 토끼가 달리다 그루터기에 부딪혀 목이 부러져 죽었다. 그러자 그는 쟁기를 놓고 그루터기를 지키며 다시 토끼를 얻기를 바랐다. 토끼는 다시 얻을 수 없었고, 그는 송나라의 웃음거리가 되었다.", "keyPhrases": [{"phrase": "宋人有耕者", "reading": "송인유경자", "meaning": "송나라 사람 중에 밭 가는 이가 있었다.", "note": "有 + 명사구: '~이 있다'. 者는 '~하는 사람'. 宋人은 범위(송나라 사람 중에).", "isRecitation": false}, {"phrase": "兔(주어) 走(달리다) 觸(부딪히다) 株(목적어)", "reading": "토 주 촉 주", "meaning": "토끼가 달리다가 그루터기에 부딪혔다.", "note": "동사 둘이 잇따라 나오는 연동 구조.", "isRecitation": false}, {"phrase": "因釋其耒而守株", "reading": "인석기뢰이수주", "meaning": "그리하여 쟁기를 놓고 그루터기를 지켰다.", "note": "因 '그리하여', 釋 '놓다', 其耒 '그의 쟁기', 而는 두 동작을 잇는 순접.", "isRecitation": false}, {"phrase": "而身為宋國笑", "reading": "이신위송국소", "meaning": "그리고 자신은 송나라의 웃음거리가 되었다.", "note": "為A笑 'A의 웃음거리가 되다'(피동).", "isRecitation": false}, {"phrase": "兔不可復得，而身為宋國笑。", "reading": "토불가부득, 이신위송국소.", "meaning": "토끼는 다시 얻을 수 없었고, 그는 송나라의 웃음거리가 되었다.", "note": "", "isRecitation": true}], "quiz": [{"q": "「因釋其耒而守株」에서 釋의 뜻은?", "opts": ["놓다", "풀이하다", "잡다", "고치다"], "answer": "놓다", "note": "釋은 여기서 '손에서 놓다'. 쟁기(耒)를 놓은 것이다."}, {"q": "「而身為宋國笑」의 뜻으로 알맞은 것은?", "opts": ["송나라의 웃음거리가 되었다", "송나라를 위해 웃었다", "송나라 사람을 비웃었다", "송나라에서 웃음을 배웠다"], "answer": "송나라의 웃음거리가 되었다", "note": "為A笑는 'A의 웃음거리가 되다'라는 피동 표현이다."}, {"q": "성어 守株待兔가 뜻하는 것은?", "opts": ["지난 요행을 다시 바라며 융통성 없이 기다림", "부지런히 밭을 갈아 큰 수확을 얻음", "토끼처럼 재빠르게 움직임", "그루터기를 뽑아 밭을 넓힘"], "answer": "지난 요행을 다시 바라며 융통성 없이 기다림", "note": "한 번 얻은 요행에 매달려 일을 내버려 둔 어리석음을 꼬집는다."}], "gardenItems": [{"name": "그루터기", "basis": "田中有株", "type": "reward"}, {"name": "토끼", "basis": "兔走觸株", "type": "reward"}, {"name": "밭두렁과 고랑", "basis": "宋人有耕者", "type": "shop"}, {"name": "내려놓은 쟁기", "basis": "釋其耒", "type": "shop"}], "sampleGarden": {"name": "기다리는 밭", "description": "고랑이 난 밭 한가운데 그루터기 하나, 밭두렁에 쟁기가 비스듬히 놓여 있다. 토끼는 그루터기가 아닌 밭 끝 풀섶에 둔다. 기다린다고 오지 않는다는 이야기의 아이러니를 배치로 보여준다."}, "draft": true},
+  {"id": "shoujudaitu", "branch": "hanmun", "category": "short", "order": 1, "title": "守株待兔", "titleKo": "그루터기를 지키며 토끼를 기다리다", "source": "『韓非子』 「五蠹」", "level": null, "original": "宋人有耕者，田中有株，兔走觸株，折頸而死。因釋其耒而守株，冀復得兔。兔不可復得，而身為宋國笑。", "translation": "송나라 사람 중에 밭가는 이가 있었다. 밭 가운데 그루터기가 있었는데, 토끼가 달리다 그루터기에 부딪혀 목이 부러져 죽었다. 그러자 그는 쟁기를 놓고 그루터기를 지키며 다시 토끼를 얻기를 바랐다. 토끼는 다시 얻을 수 없었고, 그는 송나라의 웃음거리가 되었다.", "keyPhrases": [{"phrase": "宋人有耕者", "reading": "송인유경자", "meaning": "송나라 사람 중에 밭 가는 이가 있었다.", "note": "有 + 명사구: '~이 있다'. 者는 '~하는 사람'. 宋人은 범위(송나라 사람 중에).", "isRecitation": false}, {"phrase": "兔(주어) 走(달리다) 觸(부딪히다) 株(목적어)", "reading": "토 주 촉 주", "meaning": "토끼가 달리다가 그루터기에 부딪혔다.", "note": "동사 둘이 잇따라 나오는 연동 구조.", "isRecitation": false}, {"phrase": "因釋其耒而守株", "reading": "인석기뢰이수주", "meaning": "그리하여 쟁기를 놓고 그루터기를 지켰다.", "note": "因 '그리하여', 釋 '놓다', 其耒 '그의 쟁기', 而는 두 동작을 잇는 순접.", "isRecitation": false}, {"phrase": "而身為宋國笑", "reading": "이신위송국소", "meaning": "그리고 자신은 송나라의 웃음거리가 되었다.", "note": "為A笑 'A의 웃음거리가 되다'(피동).", "isRecitation": false}, {"phrase": "兔不可復得，而身為宋國笑。", "reading": "토불가부득, 이신위송국소.", "meaning": "토끼는 다시 얻을 수 없었고, 그는 송나라의 웃음거리가 되었다.", "note": "", "isRecitation": true}], "quiz": [{"q": "「因釋其耒而守株」에서 釋의 뜻은?", "opts": ["놓다", "풀이하다", "잡다", "고치다"], "answer": "놓다", "note": "釋은 여기서 '손에서 놓다'. 쟁기(耒)를 놓은 것이다."}, {"q": "「而身為宋國笑」의 뜻으로 알맞은 것은?", "opts": ["송나라의 웃음거리가 되었다", "송나라를 위해 웃었다", "송나라 사람을 비웃었다", "송나라에서 웃음을 배웠다"], "answer": "송나라의 웃음거리가 되었다", "note": "為A笑는 'A의 웃음거리가 되다'라는 피동 표현이다."}, {"q": "성어 守株待兔가 뜻하는 것은?", "opts": ["지난 요행을 다시 바라며 융통성 없이 기다림", "부지런히 밭을 갈아 큰 수확을 얻음", "토끼처럼 재빠르게 움직임", "그루터기를 뽑아 밭을 넓힘"], "answer": "지난 요행을 다시 바라며 융통성 없이 기다림", "note": "한 번 얻은 요행에 매달려 일을 내버려 둔 어리석음을 꼬집는다."}], "gardenItems": [{"name": "그루터기", "basis": "田中有株", "type": "reward"}, {"name": "토끼", "basis": "兔走觸株", "type": "reward"}, {"name": "밭두렁과 고랑", "basis": "宋人有耕者", "type": "shop"}, {"name": "내려놓은 쟁기", "basis": "釋其耒", "type": "shop"}], "sampleGarden": {"name": "기다리는 밭", "description": "고랑이 난 밭 한가운데 그루터기 하나, 밭두렁에 쟁기가 비스듬히 놓여 있다. 토끼는 그루터기가 아닌 밭 끝 풀섶에 둔다. 기다린다고 오지 않는다는 이야기의 아이러니를 배치로 보여준다."}, "draft": true, "lesson": {"phrases": [{"text": "宋人有耕者", "hanzi": [{"char": "宋", "sound": "송", "mean": "송나라"}, {"char": "人", "sound": "인", "mean": "사람"}, {"char": "有", "sound": "유", "mean": "있다"}, {"char": "耕", "sound": "경", "mean": "밭 갈다"}, {"char": "者", "sound": "자", "mean": "~하는 이"}], "translation": "송나라 사람 중에 밭을 가는 이가 있었다.", "note": "<b>쉬운 풀이:</b> <b>有</b>는 '~이 있다', <b>者</b>는 '~하는 사람'이에요. 그래서 <b>有耕者</b>를 합치면 '밭 가는 사람이 있었다'가 됩니다."}, {"text": "田中有株", "hanzi": [{"char": "田", "sound": "전", "mean": "밭"}, {"char": "中", "sound": "중", "mean": "가운데"}, {"char": "有", "sound": "유", "mean": "있다"}, {"char": "株", "sound": "주", "mean": "그루터기"}], "translation": "밭 한가운데에 그루터기가 하나 있었다.", "note": "<b>쉬운 풀이:</b> <b>株(주)</b>는 나무를 베어 내고 남은 밑동, 즉 '그루터기'를 말해요."}, {"text": "兔走觸株 折頸而死", "hanzi": [{"char": "兔", "sound": "토", "mean": "토끼"}, {"char": "走", "sound": "주", "mean": "달리다"}, {"char": "觸", "sound": "촉", "mean": "부딪히다"}, {"char": "株", "sound": "주", "mean": "그루터기"}, {"char": "折", "sound": "절", "mean": "부러지다"}, {"char": "頸", "sound": "경", "mean": "목"}, {"char": "而", "sound": "이", "mean": "~해서"}, {"char": "死", "sound": "사", "mean": "죽다"}], "translation": "토끼가 달리다가 그루터기에 부딪혀, 목이 부러져 죽었다.", "note": "<b>쉬운 풀이:</b> 한문에서 <b>走(주)</b>는 '걷다'가 아니라 <b>'힘껏 달리다'</b>라는 뜻이에요. 토끼가 달려와 부딪힌 모습이 생생하게 그려지죠."}, {"text": "因釋其耒而守株", "hanzi": [{"char": "因", "sound": "인", "mean": "그리하여"}, {"char": "釋", "sound": "석", "mean": "놓다"}, {"char": "其", "sound": "기", "mean": "그의"}, {"char": "耒", "sound": "뢰", "mean": "쟁기"}, {"char": "而", "sound": "이", "mean": "그리고"}, {"char": "守", "sound": "수", "mean": "지키다"}, {"char": "株", "sound": "주", "mean": "그루터기"}], "translation": "그리하여 농부는 쟁기를 놓고 그루터기만 지켰다.", "note": "<b>쉬운 풀이:</b> <b>釋(석)</b>은 '손에서 내려놓다', <b>耒(뢰)</b>는 밭을 가는 '쟁기'예요. 일하던 쟁기까지 내려놓고 그루터기 옆에 앉아 버린 거예요."}, {"text": "冀復得兔", "hanzi": [{"char": "冀", "sound": "기", "mean": "바라다"}, {"char": "復", "sound": "부", "mean": "다시"}, {"char": "得", "sound": "득", "mean": "얻다"}, {"char": "兔", "sound": "토", "mean": "토끼"}], "translation": "다시 토끼를 얻기를 바라면서였다.", "note": "<b>쉬운 풀이:</b> <b>冀(기)</b>는 '간절히 바라다', <b>復(부)</b>는 '다시'라는 뜻이에요."}, {"text": "兔不可復得 而身為宋國笑", "hanzi": [{"char": "兔", "sound": "토", "mean": "토끼"}, {"char": "不", "sound": "불", "mean": "아니다"}, {"char": "可", "sound": "가", "mean": "할 수 있다"}, {"char": "復", "sound": "부", "mean": "다시"}, {"char": "得", "sound": "득", "mean": "얻다"}, {"char": "而", "sound": "이", "mean": "그러나"}, {"char": "身", "sound": "신", "mean": "자신"}, {"char": "為", "sound": "위", "mean": "~이 되다"}, {"char": "宋", "sound": "송", "mean": "송나라"}, {"char": "國", "sound": "국", "mean": "나라"}, {"char": "笑", "sound": "소", "mean": "웃음거리"}], "translation": "토끼는 다시 얻을 수 없었고, 자신은 송나라의 웃음거리가 되었다.", "note": "<b>쉬운 풀이:</b> <b>為 A 笑</b>는 'A의 웃음거리가 되다'라는 뜻이에요. 우연히 얻은 행운을 또 바라다 결국 남들의 비웃음만 사게 되었다는 이야기예요."}], "quiz": [{"q": "「因釋其耒而守株」에서 <b>釋(석)</b>의 뜻은?", "opts": ["풀이하다", "잡다", "고치다", "놓다 (내려놓다)"], "answer": 3}, {"q": "「而身為宋國笑」의 올바른 풀이는?", "opts": ["송나라 사람들을 비웃었다", "자신이 송나라의 웃음거리가 되었다", "송나라에서 웃는 법을 배웠다", "송나라를 위해 기쁘게 웃었다"], "answer": 1}, {"q": "성어 <b>守株待兔</b>가 뜻하는 것은?", "opts": ["그루터기를 뽑아 부지런히 밭을 넓힘", "지난 요행을 다시 바라며 융통성 없이 기다림", "토끼처럼 민첩하고 빠르게 대처함", "자연을 사랑하며 숲을 가꿈"], "answer": 1}], "baegang": {"prompt": "“토끼는 다시 얻을 수 없었고,<br>그는 송나라의 웃음거리가 되었다.”", "answer": "兔不可復得而身為宋國笑"}, "reward": {"name": "고목 그루터기와 토끼", "desc": "『한비자』 수주대토 이야기를 품은 정원 장식이에요.<br>나의 정원 마당에 놓아 꾸며 보세요!", "svg": "<svg viewBox=\"0 0 110 92\" aria-hidden=\"true\"><ellipse cx=\"55\" cy=\"80\" rx=\"40\" ry=\"7\" fill=\"#D9C5A3\"/><path d=\"M35 76 L39 46 L68 46 L72 76 Z\" fill=\"#8B5A2B\" stroke=\"#5A3918\" stroke-width=\"2.5\"/><ellipse cx=\"53.5\" cy=\"46\" rx=\"14.5\" ry=\"5\" fill=\"#D4A373\" stroke=\"#5A3918\" stroke-width=\"2\"/><ellipse cx=\"53.5\" cy=\"46\" rx=\"8\" ry=\"2.5\" fill=\"none\" stroke=\"#9C6B3B\" stroke-width=\"1.5\"/><ellipse cx=\"81\" cy=\"67\" rx=\"11\" ry=\"12\" fill=\"#FFFDF8\" stroke=\"#5A3918\" stroke-width=\"2\"/><circle cx=\"81\" cy=\"52\" r=\"8\" fill=\"#FFFDF8\" stroke=\"#5A3918\" stroke-width=\"2\"/><ellipse cx=\"77\" cy=\"40\" rx=\"2.6\" ry=\"7\" fill=\"#FFFDF8\" stroke=\"#5A3918\" stroke-width=\"1.8\"/><ellipse cx=\"85\" cy=\"40\" rx=\"2.6\" ry=\"7\" fill=\"#FFFDF8\" stroke=\"#5A3918\" stroke-width=\"1.8\"/><circle cx=\"79\" cy=\"51\" r=\"1.3\" fill=\"#2E2924\"/><circle cx=\"84\" cy=\"51\" r=\"1.3\" fill=\"#2E2924\"/></svg>", "coin": 30, "grow": 1, "item": ""}}},
   {"id": "saiwengzhima", "branch": "hanmun", "category": "short", "order": 2, "title": "塞翁之馬", "titleKo": "변방 늙은이의 말", "source": "『淮南子』 「人間訓」", "level": null, "original": "近塞上之人有善術者，馬無故亡而入胡。人皆弔之，其父曰：「此何遽不為福乎？」居數月，其馬將胡駿馬而歸。人皆賀之，其父曰：「此何遽不能為禍乎？」家富良馬，其子好騎，墮而折其髀。人皆弔之，其父曰：「此何遽不為福乎？」居一年，胡人大入塞，丁壯者引弦而戰，近塞之人，死者十九。此獨以跛之故，父子相保。", "translation": "변방 가까이 사는 사람 중에 점술에 능한 이가 있었다. 그의 말이 까닭 없이 달아나 오랑캐 땅으로 들어가자 사람들이 모두 위로했다. 노인은 \"이것이 어찌 복이 되지 않겠는가?\" 하였다. 몇 달 뒤 그 말이 오랑캐의 준마를 데리고 돌아오자 모두 축하했는데, 노인은 \"이것이 어찌 화가 될 수 없겠는가?\" 하였다. 집에 좋은 말이 많아지자 아들이 말타기를 즐기다 떨어져 넓적다리가 부러졌다. 모두 위로하자 노인은 또 \"어찌 복이 되지 않겠는가?\" 하였다. 일 년 뒤 오랑캐가 크게 쳐들어와 장정들은 활을 당겨 싸웠고, 변방 사람 열에 아홉이 죽었다. 이 집만은 절름발이였던 까닭에 아비와 아들이 모두 목숨을 보전했다.", "keyPhrases": [{"phrase": "近塞上之人有善術者", "reading": "근새상지인유선술자", "meaning": "변방 가까이 사는 사람 중에 점술에 능한 이가 있었다.", "note": "之는 관형격 '~의'. 近塞上은 '변방에 가까이 사는'.", "isRecitation": false}, {"phrase": "人皆弔之", "reading": "인개조지", "meaning": "사람들이 모두 그를 위로했다.", "note": "弔 '위로하다', 之는 대명사 '그(노인)'. 같은 틀로 人皆賀之.", "isRecitation": false}, {"phrase": "此何遽不為福乎", "reading": "차하거불위복호", "meaning": "이것이 어찌 복이 되지 않겠는가?", "note": "何遽…乎 '어찌 꼭 ~이겠는가'(반어).", "isRecitation": false}, {"phrase": "其馬將胡駿馬而歸", "reading": "기마장호준마이귀", "meaning": "그 말이 오랑캐의 준마를 데리고 돌아왔다.", "note": "將은 '데리다, 거느리다'. '장차'가 아니다.", "isRecitation": false}, {"phrase": "此獨以跛之故", "reading": "차독이파지고", "meaning": "이 집만은 절름발이였던 까닭으로", "note": "以A之故 'A한 까닭으로'.", "isRecitation": false}, {"phrase": "此何遽不為福乎？", "reading": "차하거불위복호?", "meaning": "이것이 어찌 복이 되지 않겠는가?", "note": "", "isRecitation": true}], "quiz": [{"q": "「其馬將胡駿馬而歸」에서 將의 뜻은?", "opts": ["데리다", "장차", "장수", "문득"], "answer": "데리다", "note": "將은 여기서 '거느리다, 데리다'. '장차'로 읽지 않는다."}, {"q": "「此何遽不為福乎」는 어떤 뜻을 담은 말인가?", "opts": ["이 일이 도리어 복이 될 수도 있다", "반드시 화가 닥칠 것이다", "복을 빌어야 한다", "달아난 말을 찾아야 한다"], "answer": "이 일이 도리어 복이 될 수도 있다", "note": "何遽…乎는 '어찌 꼭 ~이겠는가'라는 반어다."}, {"q": "노인의 아들이 싸움터에서 살아남은 까닭은?", "opts": ["다리를 다쳐 절름발이였기 때문", "말을 잘 탔기 때문", "오랑캐 땅에 숨었기 때문", "점을 쳐서 미리 피했기 때문"], "answer": "다리를 다쳐 절름발이였기 때문", "note": "此獨以跛之故，父子相保 — 절름발이였던 까닭으로 부자가 함께 목숨을 보전했다."}], "gardenItems": [{"name": "노인의 말", "basis": "馬無故亡而入胡", "type": "reward"}, {"name": "오랑캐의 준마", "basis": "將胡駿馬而歸", "type": "reward"}, {"name": "변방 성체(塞)", "basis": "近塞上之人", "type": "shop", "item": "any-doldam"}, {"name": "마구간", "basis": "家富良馬", "type": "shop"}], "sampleGarden": {"name": "변방의 마구간", "description": "정원 안쪽 끝에 낮은 토성과 성문을 두어 변방의 먼 깊이를 만든다. 앞쪽 마구간에는 노인의 말과 오랑캐 준마가 나란히 있다. 능선과 들판 사이 길이 돌아가는 구도로, '돌고 도는' 화복을 표현한다."}, "draft": true},
   {"id": "mengmusanqian", "branch": "hanmun", "category": "short", "order": 3, "title": "孟母三遷", "titleKo": "맹자 어머니가 세 번 이사하다", "source": "『列女傳』 「母儀傳」", "level": null, "original": "鄒孟軻之母也，號孟母。其舍近墓，孟子之少也，嬉遊為墓間之事，踴躍築埋。孟母曰：「此非吾所以居處子也。」乃去，舍市傍。其嬉戲為賈人衒賣之事。孟母又曰：「此非吾所以居處子也。」復徙舍學宮之傍。其嬉遊乃設俎豆，揖讓進退。孟母曰：「真可以居吾子矣。」遂居之。", "translation": "추나라 맹가의 어머니를 맹모라 불렀다. 집이 무덤 가까이 있었는데, 어린 맹자가 무덤 사이의 일을 흉내 내며 뛰고 달리고 땅을 다지고 묻는 놀이를 했다. 맹모는 \"여기는 내가 아들을 살게 할 곳이 아니다\" 하고 시장 곁으로 옮겼다. 그러자 장사꾼이 물건 자랑하며 파는 놀이를 했다. 맹모는 또 같은 말을 하고 학궁 곁으로 옮겼다. 그러자 제기를 차려 놓고 절하고 사양하고 나아가고 물러나는 놀이를 했다. 맹모는 \"정말 내 아들을 살게 할 만하다\" 하고 마침내 그곳에 살았다.", "keyPhrases": [{"phrase": "其舍近墓", "reading": "기사근묘", "meaning": "그 집이 무덤 가까이 있었다.", "note": "舍 '집'(명사), 近 '가깝다'(서술어).", "isRecitation": false}, {"phrase": "乃去，舍市傍", "reading": "내거, 사시방", "meaning": "이에 떠나 시장 곁에 집을 정해 살았다.", "note": "여기서 舍는 '집을 정해 살다'(동사). 같은 글자의 품사 전성을 비교하기 좋다.", "isRecitation": false}, {"phrase": "此非吾所以居處子也", "reading": "차비오소이거처자야", "meaning": "여기는 내가 아들을 살게 할 곳이 아니다.", "note": "非…也 '~이 아니다', 所以+동사 '~하는 곳(방법)', 居處子 '아들을 머물게 하다'(사동).", "isRecitation": false}, {"phrase": "嬉遊為墓間之事", "reading": "희유위묘간지사", "meaning": "놀이로 무덤 사이의 일을 흉내 냈다.", "note": "為 '~을 하다'. '위하여'·'되다'와 구별.", "isRecitation": false}, {"phrase": "真可以居吾子矣", "reading": "진가이거오자의", "meaning": "정말 내 아들을 살게 할 만하다.", "note": "可以 '~할 만하다', 矣는 단정·완료의 어기.", "isRecitation": false}, {"phrase": "此非吾所以居處子也。", "reading": "차비오소이거처자야.", "meaning": "여기는 내가 아들을 살게 할 곳이 아니다.", "note": "", "isRecitation": true}], "quiz": [{"q": "「乃去，舍市傍」에서 舍의 쓰임은?", "opts": ["집을 정해 살다(동사)", "집(명사)", "버리다", "쉬다"], "answer": "집을 정해 살다(동사)", "note": "앞의 其舍近墓에서는 '집'(명사), 여기서는 '집을 정해 살다'(동사)다."}, {"q": "맹자 어머니가 마지막으로 자리 잡은 곳은?", "opts": ["학궁 곁", "시장 곁", "무덤 곁", "강가"], "answer": "학궁 곁", "note": "復徙舍學宮之傍 — 다시 학궁 곁으로 옮겨 마침내 그곳에 살았다."}, {"q": "「此非吾所以居處子也」에서 非…也의 뜻은?", "opts": ["~이 아니다", "~이다", "~하지 마라", "~하겠는가"], "answer": "~이 아니다", "note": "非…也는 부정 판단 '~이 아니다'."}], "gardenItems": [{"name": "학궁 대문", "basis": "復徙舍學宮之傍", "type": "reward", "item": "any-giwa-gate"}, {"name": "제기(俎豆) 한 벌", "basis": "設俎豆", "type": "reward"}, {"name": "장터 좌판", "basis": "舍市傍", "type": "shop"}, {"name": "초가 살림집", "basis": "其舍", "type": "shop"}], "sampleGarden": {"name": "학궁 곁 살림집", "description": "안쪽에 학궁 대문을 두고, 마당에는 제기를 가지런히 펼친 놀이 자리를 둔다. 장터 좌판은 마당 바깥 길가에 작게 놓아, 세 번의 이사 중 마지막 자리에 정착했음을 보여준다. 무덤은 정원 아이템으로 부적절해 넣지 않았다. 운교서당 자체와 이어지는 이야기라 짧은 이야기의 앞쪽에 두기 좋다."}, "draft": true},
   {"id": "zengzishazhi", "branch": "hanmun", "category": "short", "order": 4, "title": "曾子殺彘", "titleKo": "증자가 돼지를 잡다", "source": "『韓非子』 「外儲說 左上」", "level": null, "original": "曾子之妻之市，其子隨之而泣。其母曰：「女還，顧反為女殺彘。」妻適市來，曾子欲捕彘殺之。妻止之曰：「特與嬰兒戲耳。」曾子曰：「嬰兒非與戲也。嬰兒非有知也，待父母而學者也，聽父母之教。今子欺之，是教子欺也。母欺子，子而不信其母，非所以成教也。」遂烹彘也。", "translation": "증자의 아내가 시장에 가는데 아들이 따라오며 울었다. 어머니가 \"너는 돌아가거라. 내가 돌아오면 너를 위해 돼지를 잡아 주마\" 하였다. 아내가 시장에서 돌아오자 증자가 돼지를 잡아 죽이려 했다. 아내가 막으며 \"아이와 농담한 것뿐입니다\" 하자, 증자는 \"아이와는 농담하는 것이 아니오. 아이는 아는 것이 없어 부모에게 의지해 배우고 부모의 가르침을 듣습니다. 지금 당신이 아이를 속이면 이는 아이에게 속이는 것을 가르치는 것이오. 어미가 자식을 속이고 자식이 어미를 믿지 않게 되면 가르침을 이루는 방법이 아니오\" 하고 마침내 돼지를 삶았다.", "keyPhrases": [{"phrase": "曾子之妻之市", "reading": "증자지처지시", "meaning": "증자의 아내가 시장에 갔다.", "note": "앞의 之는 관형격 '~의', 뒤의 之는 동사 '가다'. 한 구에서 之의 두 용법을 대비하는 대표 예문이다.", "isRecitation": false}, {"phrase": "女還，顧反為女殺彘", "reading": "여환, 고반위여살체", "meaning": "너는 돌아가거라. 내가 돌아오면 너를 위해 돼지를 잡아 주마.", "note": "女는 汝(너)와 통용, 反은 返(돌아오다), 為女는 '너를 위하여'.", "isRecitation": false}, {"phrase": "特與嬰兒戲耳", "reading": "특여영아희이", "meaning": "단지 아이와 농담했을 뿐입니다.", "note": "特…耳 '단지 ~일 뿐'. 與는 '~와 더불어'.", "isRecitation": false}, {"phrase": "今子欺之，是教子欺也", "reading": "금자기지, 시교자기야", "meaning": "지금 당신이 아이를 속이면, 이는 아이에게 속이기를 가르치는 것이오.", "note": "是는 지시대명사 '이것은'. '옳다'가 아니다.", "isRecitation": false}, {"phrase": "子而不信其母", "reading": "자이불신기모", "meaning": "자식이 만약 그 어미를 믿지 않으면", "note": "주어 뒤의 而는 가정 '~가 만약 ~하면'.", "isRecitation": false}, {"phrase": "今子欺之，是教子欺也。", "reading": "금자기지, 시교자기야.", "meaning": "지금 당신이 아이를 속이면, 이는 아이에게 속이기를 가르치는 것이오.", "note": "", "isRecitation": true}], "quiz": [{"q": "「曾子之妻之市」에서 뒤의 之의 뜻은?", "opts": ["가다", "~의", "그것", "~에게"], "answer": "가다", "note": "앞의 之는 '~의', 뒤의 之는 동사 '가다'다."}, {"q": "「特與嬰兒戲耳」에서 特…耳의 뜻은?", "opts": ["단지 ~일 뿐", "특별히 ~하다", "반드시 ~하다", "어찌 ~하랴"], "answer": "단지 ~일 뿐", "note": "特…耳는 '단지 ~일 뿐'이라는 한정 표현이다."}, {"q": "증자가 돼지를 잡은 까닭은?", "opts": ["아이와 한 약속을 지켜 속이지 않으려고", "손님을 대접하려고", "시장에 내다 팔려고", "돼지가 병들어서"], "answer": "아이와 한 약속을 지켜 속이지 않으려고", "note": "今子欺之，是教子欺也 — 아이를 속이면 속이는 법을 가르치게 된다고 했다."}], "gardenItems": [{"name": "돼지", "basis": "曾子欲捕彘", "type": "reward"}, {"name": "돼지우리", "basis": "曾子欲捕彘", "type": "reward"}, {"name": "부넉 가마솥", "basis": "遂烹彘也", "type": "shop"}, {"name": "시장 가는 사립문", "basis": "之市", "type": "shop", "item": "any-gate"}], "sampleGarden": {"name": "약속을 지킨 집", "description": "마당 한쪽에 돼지우리를 두고, 부넉 가마솥에서 김이 오른다. 사립문 밖으로 장터까지 이어지는 길을 낸다. 정원에는 살아 있는 돼지를 두고, 학습 화면에서 '약속을 지킨다'는 주제를 설명한다."}, "draft": true},
@@ -2692,6 +3449,209 @@ function renderClassic(id){
   });
   drawPrize();
 }
+/* ── 교과서 성어와 속담: 성어 한 편 학습(새 화면) ─────────────
+   글에 lesson이 있으면 이 화면으로, 없으면 예전 renderClassic으로 연다.
+   서가 위에 화면 가득(#syView) 띄우고, 세 단계(원문·백독 / 구문 강독 / 구문 배강)와 배강 선물을 보인다.
+   lesson의 생김새:
+     phrases  [{ text:'宋人有耕者', hanzi:[{char,sound,mean}], translation:'…', note:'<b>쉬운 풀이:</b> …' }]
+              원문을 누르는 구절 단위로 나눈 것. 구절마다 한 줄씩 보인다
+     quiz     [{ q:'「…」에서 <b>釋(석)</b>의 뜻은?', opts:['…','…','…','…'], answer:3 }]  answer는 0부터 센 정답 보기
+     baegang  { prompt:'“…”', answer:'兔不可復得而身為宋國笑' }  글자 조각은 answer를 섞어 낸다
+     reward   { name:'…', desc:'…', svg:'<svg …>…</svg>', coin:30, grow:1, item:'' }
+              item은 장터 물건(ITEMS) 키. 그림이 준비되면 적고, 비어 있으면 엽전·성장수만 준다
+   배강을 다 맞히면 선물을 한 번만 준다(classicDone). 마침 표시도 그때 한다(classicStudied) */
+function renderSeongeo(id){
+  const x = CLASSICS.find(s=>s.id===id), L = x.lesson, R = L.reward;
+  const bookKey = shelfOpenKey && inBook(x, shelfOpenKey) ? shelfOpenKey : bookOf(x);
+  const v = document.getElementById('syView');
+  const tab = (n, name)=>`<button class="sy-step-tab${n===1 ? ' sy-active' : ''}" data-step="${n}"><span class="sy-tab-no">${n}</span>${name}</button>`;
+  v.innerHTML = `
+    <header class="sy-top"><button class="sy-back-btn" data-sy="back">← 목차</button></header>
+    <nav class="sy-step-nav">
+      ${tab(1,'원문·백독')}${tab(2,'구문 강독')}${tab(3,'구문 배강')}
+      <div class="sy-step-gift" title="배강을 마치면 받는 선물: ${R.name}"><i>${R.svg.replace('<svg ', '<svg width="34" height="30" ')}</i>배강 선물</div>
+    </nav>
+    <main class="sy-main">
+      <section id="sy-step1">
+        <div id="sy-passage">
+          <div class="sy-passage-wrap">
+            <div class="sy-passage-meta"><b>${x.title}</b><span>${x.titleKo}</span></div>
+            <div class="sy-phrases-container">${L.phrases.map((p,i)=>`<button type="button" class="sy-phrase-chip" data-i="${i}">${p.text}</button>`).join('')}</div>
+          </div>
+        </div>
+        <div class="sy-expl-panel sy-hidden">
+          <div class="sy-expl-header">
+            <span class="sy-expl-tag"></span>
+            <div class="sy-expl-header-right">
+              <span class="sy-expl-progress"></span>
+              <button type="button" class="sy-expl-close" data-sy="close" aria-label="닫기">×</button>
+            </div>
+          </div>
+          <div class="sy-expl-phrase-title"></div>
+          <div class="sy-hanzi-row"></div>
+          <div class="sy-expl-mean"></div>
+          <div class="sy-expl-note"></div>
+          <div class="sy-expl-actions" style="margin-top:auto;">
+            <button class="sy-step-btn" data-sy="prev">← 이전 구절</button>
+            <button class="sy-step-btn" id="sy-next" data-sy="next">다음 구절 →</button>
+          </div>
+        </div>
+      </section>
+      <section id="sy-step2" class="sy-hidden">
+        ${L.quiz.map((q,qi)=>`
+        <div class="sy-quiz-card"${qi ? '' : ' style="margin-top:0;"'}>
+          <span class="sy-quiz-num">문제 ${qi+1} / ${L.quiz.length}</span>
+          <div class="sy-quiz-question">${q.q}</div>
+          <div class="sy-quiz-choices">${q.opts.map((o,oi)=>`<button class="sy-choice-btn" data-q="${qi}" data-o="${oi}">${oi+1}. ${o}</button>`).join('')}</div>
+          <div class="sy-quiz-result-msg"></div>
+        </div>`).join('')}
+        <button class="sy-next-stage-banner" data-step="3">
+          <div class="sy-next-stage-info">
+            <div class="sy-title">마지막! 구문 배강으로 넘어가기</div>
+            <div class="sy-desc">한자 글자를 순서대로 놓아 문장 완성하기</div>
+          </div>
+          <div class="sy-next-stage-arrow">→</div>
+        </button>
+      </section>
+      <section id="sy-step3" class="sy-hidden">
+        <div class="sy-baegang-card" style="margin-top:0;">
+          <span class="sy-quiz-num">배강 문제 1 / 1</span>
+          <div class="sy-baegang-prompt">${L.baegang.prompt}</div>
+          <div class="sy-baegang-slots sy-empty"></div>
+          <div class="sy-baegang-tiles"></div>
+          <div class="sy-baegang-tools"><button class="sy-step-btn" data-sy="reset">↺ 처음부터 다시</button></div>
+          <div class="sy-baegang-status"></div>
+        </div>
+        <div class="sy-reward-card sy-hidden">
+          <span class="sy-reward-badge">🎉 ${x.title} 배강 완료!</span>
+          <div class="sy-reward-title">정원 선물이 도착했어요</div>
+          <div class="sy-reward-item-box">
+            ${R.svg.replace('<svg ', '<svg width="110" height="92" ')}
+            <div class="sy-reward-item-name">${R.name}</div>
+            <div class="sy-reward-item-desc">${R.desc}</div>
+          </div>
+          <div class="sy-reward-coins"></div>
+          <div class="sy-expl-actions" style="width:100%;">
+            <button class="sy-step-btn" data-sy="reset">다시 풀기</button>
+            <button class="sy-step-btn" style="background:var(--wood-d); color:#FFF;" data-step="1">원문으로 돌아가기</button>
+          </div>
+        </div>
+      </section>
+    </main>`;
+  v.classList.add('on');
+  v.scrollTop = 0;
+  const $ = s => v.querySelector(s), $$ = s => v.querySelectorAll(s);
+  const top = ()=>v.scrollTo({ top:0, behavior:'smooth' });
+
+  // 세 단계 사이를 오간다
+  const switchStep = n=>{
+    [1,2,3].forEach(i=>$(`#sy-step${i}`).classList.toggle('sy-hidden', i!==n));
+    $$('.sy-step-tab').forEach(t=>t.classList.toggle('sy-active', +t.dataset.step===n));
+    top();
+  };
+
+  // 원문·백독: 구절을 누르면 풀이가 화면 가득 열리고, 읽은 구절에는 표를 단다
+  let cur = -1;
+  const read = new Set();
+  const markChips = ()=>$$('.sy-phrase-chip').forEach((c,i)=>{
+    c.classList.toggle('sy-active', i===cur);
+    c.classList.toggle('sy-read', read.has(i));
+  });
+  const selectPhrase = i=>{
+    cur = i; read.add(i); markChips();
+    const p = L.phrases[i];
+    $('#sy-passage').classList.add('sy-hidden');
+    $('.sy-expl-panel').classList.remove('sy-hidden');
+    $('.sy-expl-tag').textContent = `구문 백독 · 제 ${i+1}구`;
+    $('.sy-expl-progress').textContent = `${i+1} / ${L.phrases.length}`;
+    $('.sy-expl-phrase-title').textContent = p.text;
+    $('.sy-hanzi-row').innerHTML = p.hanzi.map(h=>`<div class="sy-hanzi-item">
+        <span class="sy-hanzi-char">${h.char}</span><span class="sy-hanzi-sound">${h.sound}</span><span class="sy-hanzi-mean">${h.mean}</span>
+      </div>`).join('');
+    $('.sy-expl-mean').textContent = p.translation;
+    $('.sy-expl-note').innerHTML = p.note;
+    $('[data-sy="prev"]').disabled = i===0;
+    $('#sy-next').disabled = i===L.phrases.length-1;
+    top();
+  };
+  const closeExpl = ()=>{
+    cur = -1; markChips();
+    $('.sy-expl-panel').classList.add('sy-hidden');
+    $('#sy-passage').classList.remove('sy-hidden');
+    top();
+  };
+
+  // 구문 강독: 보기를 하나 고르면 그 문제는 잠기고 맞았는지 알려 준다
+  const checkQuiz = b=>{
+    const q = L.quiz[+b.dataset.q], card = b.closest('.sy-quiz-card'), msg = card.querySelector('.sy-quiz-result-msg');
+    card.querySelectorAll('.sy-choice-btn').forEach(c=>c.disabled=true);
+    msg.classList.add('sy-show');
+    if(+b.dataset.o===q.answer){
+      b.classList.add('sy-correct');
+      msg.style.background = '#EAF4E3'; msg.style.color = '#386020';
+      msg.innerHTML = '<b>정답이에요! 👏</b> 구절 뜻을 정확히 기억하고 계시네요.';
+    } else {
+      b.classList.add('sy-wrong');
+      msg.style.background = '#FDE8EC'; msg.style.color = '#B33959';
+      msg.innerHTML = '<b>아쉬워요!</b> 앞 단계의 한자 풀이를 한 번 더 보고 오셔도 좋아요.';
+    }
+  };
+
+  // 구문 배강: 아래 글자 조각을 차례로 눌러 위 칸에 놓는다. 위 칸 글자를 누르면 뺀다. 다 놓으면 맞춰 본다
+  const answer = [...L.baegang.answer], pool = shuffle(answer);
+  let placed = [];
+  const finish = ()=>{
+    $('.sy-baegang-card').classList.add('sy-hidden');
+    $('.sy-reward-card').classList.remove('sy-hidden');
+    const coins = $('.sy-reward-coins');
+    if(S.classicDone[x.id]){ coins.textContent = '이 글의 선물은 이미 받았어요'; return; }
+    S.coin += R.coin || 0;
+    S.growWater = (S.growWater||0) + (R.grow || 0);
+    const item = R.item && ITEMS[R.item] ? R.item : null;
+    if(item) S.owned[item] = (S.owned[item]||0) + 1;
+    S.classicDone[x.id] = S.classicStudied[x.id] = true;
+    save(); syncHUD();
+    coins.textContent = `🪙 +${R.coin||0} 전 · 🌱 성장수 +${R.grow||0}`;
+    if(item) bagDrop([item]);
+  };
+  const renderBaegang = ()=>{
+    const slots = $('.sy-baegang-slots'), status = $('.sy-baegang-status');
+    slots.classList.toggle('sy-empty', !placed.length);
+    slots.innerHTML = placed.map((pi,si)=>`<button type="button" class="sy-tile-btn sy-placed" data-slot="${si}">${pool[pi]}</button>`).join('');
+    $('.sy-baegang-tiles').innerHTML = pool.map((c,pi)=>{
+      const used = placed.includes(pi);
+      return `<button type="button" class="sy-tile-btn${used ? ' sy-used' : ''}" data-pool="${pi}"${used ? ' disabled' : ''}>${c}</button>`;
+    }).join('');
+    status.className = 'sy-baegang-status'; status.innerHTML = '';
+    if(placed.length < answer.length) return;
+    if(placed.map(pi=>pool[pi]).join('') === answer.join('')) return finish();
+    status.className = 'sy-baegang-status sy-show sy-error';
+    status.innerHTML = '순서가 조금 달라요. 위 칸 글자를 눌러 빼거나 <b>처음부터 다시</b>를 눌러 맞춰 보세요.';
+  };
+  const resetBaegang = ()=>{
+    placed = [];
+    $('.sy-baegang-card').classList.remove('sy-hidden');
+    $('.sy-reward-card').classList.add('sy-hidden');
+    renderBaegang();
+  };
+
+  v.onclick = e=>{
+    const b = e.target.closest('button');
+    if(!b || !v.contains(b)) return;
+    const a = b.dataset.sy;
+    if(a==='back'){ v.classList.remove('on'); v.innerHTML=''; overlay.classList.add('on'); return openShelfBook(bookKey); }
+    if(b.dataset.step) return switchStep(+b.dataset.step);
+    if(b.classList.contains('sy-phrase-chip')) return selectPhrase(+b.dataset.i);
+    if(a==='close') return closeExpl();
+    if(a==='prev' && cur>0) return selectPhrase(cur-1);
+    if(a==='next' && cur<L.phrases.length-1) return selectPhrase(cur+1);
+    if(b.classList.contains('sy-choice-btn')) return checkQuiz(b);
+    if(b.dataset.pool!==undefined){ const pi=+b.dataset.pool; if(!placed.includes(pi)){ placed.push(pi); renderBaegang(); } return; }
+    if(b.dataset.slot!==undefined){ placed.splice(+b.dataset.slot, 1); return renderBaegang(); }
+    if(a==='reset') return resetBaegang();
+  };
+  renderBaegang();
+}
 /* 받은 아이템들이 위에서 쏟아져 보따리에 담기는 모습. 보따리가 받을 때마다 들썩이고,
    다 담기면 매듭이 묶이고 받은 것의 이름이 나온다. 누르면 닫힌다.
    움직임을 줄이는 설정에서는 쏟아지는 모습 없이 묶인 보따리와 이름만 보인다 */
@@ -3058,7 +4018,10 @@ function doAct(act){
   if(act==='study-cheonja')   return openGujeolList();
   if(act==='study-jok')       return openJok();
   if(act.startsWith('story:')) return openStory(act.slice(6));
-  if(act.startsWith('classic:')) return renderClassic(act.slice(8));
+  if(act.startsWith('classic:')){
+    const id = act.slice(8);
+    return CLASSICS.find(s=>s.id===id).lesson ? renderSeongeo(id) : renderClassic(id);
+  }
   if(act==='shop-flower')  return openGrowShop();
   if(act==='shop-stone')   return openShop();
   if(act==='sr-quotes')  return toast('곧 열립니다');
